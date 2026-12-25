@@ -3,7 +3,9 @@ import { Info, Lock } from 'lucide-react'
 import { IntegrationsManager } from '@/components/integrations/integrations-manager'
 import { MetricStrip } from '@/components/shared/metric-strip'
 import { PageHeader } from '@/components/shared/page-header'
-import { connectedCount, integrations } from '@/lib/data/integrations'
+import { integrations } from '@/lib/data/integrations'
+import { isKiloConfigured } from '@/lib/kilo/gateway'
+import { isSupabaseConfigured } from '@/lib/env'
 
 export const metadata: Metadata = {
   title: 'Integrations',
@@ -11,24 +13,50 @@ export const metadata: Metadata = {
 }
 
 export default function IntegrationsPage() {
-  const requiredVars = integrations.reduce(
+  const kiloConfigured = isKiloConfigured()
+  const supabaseConfigured = isSupabaseConfigured()
+  const runtimeIntegrations = integrations.map((integration) => {
+    if (integration.id === 'kilo') {
+      return {
+        ...integration,
+        status: kiloConfigured ? 'partial' as const : 'unconfigured' as const,
+        missingConfig: kiloConfigured ? [] : ['KILO_API_KEY'],
+        notes: kiloConfigured
+          ? 'KILO_API_KEY is present server-side. Run the short connectivity test to verify inference and Supabase usage logging.'
+          : 'Add KILO_API_KEY as a server-side Vercel environment variable. No inference request is sent until the test is run.',
+      }
+    }
+    if (integration.id === 'supabase') {
+      return {
+        ...integration,
+        status: supabaseConfigured ? 'configured' as const : 'unconfigured' as const,
+        missingConfig: supabaseConfigured ? [] : integration.missingConfig,
+        notes: supabaseConfigured
+          ? 'Supabase Auth, private database records and the content-assets Storage bucket are connected.'
+          : integration.notes,
+      }
+    }
+    return integration
+  })
+  const connectedCount = runtimeIntegrations.filter((integration) => integration.status === 'configured').length
+  const requiredVars = runtimeIntegrations.reduce(
     (sum, integration) => sum + integration.requiredEnv.filter((item) => item.required).length,
     0,
   )
-  const missingVars = integrations.reduce((sum, integration) => sum + integration.missingConfig.length, 0)
+  const missingVars = runtimeIntegrations.reduce((sum, integration) => sum + integration.missingConfig.length, 0)
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="System · Connections"
         title="Integrations"
-        description="Four services power the studio end to end: model routing, storage, delivery and durable execution. None are connected yet — this screen shows exactly what each one needs before the backend can go live."
+        description="Four services power the studio end to end: model routing, storage, delivery and durable execution. This screen reports server configuration without ever reading or displaying secret values."
       />
 
       <MetricStrip
         columns={4}
         metrics={[
-          { label: 'Connected', value: `${connectedCount} of ${integrations.length}`, hint: 'Every integration is unconfigured in this environment' },
+          { label: 'Connected', value: `${connectedCount} of ${runtimeIntegrations.length}`, hint: 'Services verified as active in this deployment' },
           { label: 'Required variables', value: requiredVars, hint: 'Server-side environment variables across all four' },
           { label: 'Still missing', value: missingVars, hint: 'The server refuses to start a run without them' },
           { label: 'Secrets shown', value: '0', hint: 'No credential is stored, displayed or requested in this UI' },
@@ -38,10 +66,10 @@ export default function IntegrationsPage() {
       <div className="flex items-start gap-2.5 rounded-xl border border-info/25 bg-info/5 px-4 py-3 text-xs leading-relaxed text-info">
         <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
         <p>
-          <span className="font-medium">Unconnected by design. </span>
-          Integrations are listed here but not activated. Testing a connection and configuring one are
-          front-end placeholders until the server routes exist; nothing on this page makes an
-          outbound request or writes a credential.
+          <span className="font-medium">Server configuration only. </span>
+          Supabase is connected to the live workspace. Kilo has a real, authenticated smoke test
+          that runs only when you press Test connection; Slack and Vercel Workflows remain inactive.
+          Secret values are never returned to this page.
         </p>
       </div>
 
@@ -65,10 +93,10 @@ export default function IntegrationsPage() {
         </div>
       </section>
 
-      <IntegrationsManager integrations={integrations} />
+      <IntegrationsManager integrations={runtimeIntegrations} kiloConfigured={kiloConfigured} />
 
       <p className="border-t pt-4 font-mono text-[11px] text-muted-foreground">
-        {integrations.length} integrations · {requiredVars} required variables · 0 connected
+        {runtimeIntegrations.length} integrations · {requiredVars} required variables · {connectedCount} connected
       </p>
     </div>
   )

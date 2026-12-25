@@ -8,7 +8,7 @@ type PostRow = { id: string; slot_number: number; title: string; category: strin
 type RunRow = { id: string; status: string; trigger: string; started_at: string | null; completed_at: string | null; posts_created: number; total_cost_usd: number; error_message: string | null; created_at: string }
 type ResearchRow = { id: string; topic: string; url: string; verification: string; discovered_at: string }
 type AssetRow = { id: string; title: string; asset_type: string; created_at: string }
-type UsageRow = { id: string; provider: string; model: string; input_tokens: number; output_tokens: number; cost_usd: number; created_at: string }
+type UsageRow = { id: string; provider: string; model: string; input_tokens: number; output_tokens: number; cost_usd: number | string | null; created_at: string }
 type EventRow = { id: string; event_type: string; message: string; created_at: string }
 type DeliveryRow = { id: string; status: string; delivered_at: string | null; error_message: string | null; created_at: string }
 
@@ -38,6 +38,17 @@ export async function getDashboardSnapshot() {
     supabaseAdminRequest<DeliveryRow[]>(`/rest/v1/slack_deliveries?select=id,status,delivered_at,error_message,created_at&user_id=eq.${user.id}&order=created_at.desc&limit=1`),
   ])
 
+  const usageToday = usage.filter((item) => new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(item.created_at)) === today)
+  const hasUnknownCost = usageToday.some((item) => item.cost_usd == null)
+  const usageTodayUsd = hasUnknownCost
+    ? null
+    : usageToday.reduce((sum, item) => sum + Number(item.cost_usd ?? 0), 0)
+
   return {
     today,
     timeZone,
@@ -47,8 +58,8 @@ export async function getDashboardSnapshot() {
     verifiedResearchCount: research.filter((item) => item.verification === 'verified').length,
     svgCount: assets.filter((asset) => asset.asset_type === 'svg').length,
     pngCount: assets.filter((asset) => asset.asset_type === 'png').length,
-    usageTodayUsd: usage.filter((item) => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(item.created_at)) === today).reduce((sum, item) => sum + Number(item.cost_usd || 0), 0),
-    usageRequests: usage.filter((item) => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(item.created_at)) === today).length,
+    usageTodayUsd,
+    usageRequests: usageToday.length,
     activity: events,
     latestDelivery: deliveries[0] ?? null,
   }

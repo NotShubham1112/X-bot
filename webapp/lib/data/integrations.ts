@@ -1,8 +1,8 @@
 import type { Integration } from '@/lib/types'
 
 /**
- * All integrations are intentionally unconnected. Nothing here reads or stores
- * credentials — requiredEnv lists the variable names the backend will need.
+ * Static integration metadata only. The Integrations page overlays live server-side
+ * configuration state; this module never reads or stores credential values.
  */
 export const integrations: Integration[] = [
   {
@@ -10,19 +10,19 @@ export const integrations: Integration[] = [
     name: 'Kilo AI Gateway',
     category: 'Model routing & billing',
     description:
-      'Routes every agent request to the configured model, attributes usage per agent and enforces daily and monthly budgets.',
+      'Routes server-side inference requests, records actual token and reported cost usage, and applies a hard per-request output-token ceiling.',
     status: 'unconfigured',
     lastCheckedAt: null,
     lastSuccessAt: null,
     requiredEnv: [
-      { name: 'KILO_API_KEY', description: 'Server-side gateway key. Never exposed to the browser.', required: true },
-      { name: 'KILO_GATEWAY_URL', description: 'Base URL for the gateway route.', required: true },
-      { name: 'KILO_DEFAULT_MODEL', description: 'Fallback model when an agent has no explicit route.', required: false },
+      { name: 'KILO_API_KEY', description: 'Server-side gateway key with inference access. Never exposed to the browser.', required: true },
+      { name: 'KILO_DEFAULT_MODEL', description: 'Default provider/model ID. Defaults to the configured server-side model when omitted.', required: false },
+      { name: 'KILO_MAX_OUTPUT_TOKENS', description: 'Hard per-request completion-token ceiling. Defaults to 2,048.', required: false },
     ],
-    missingConfig: ['KILO_API_KEY', 'KILO_GATEWAY_URL'],
+    missingConfig: ['KILO_API_KEY'],
     docsUrl: 'https://kilo.ai/docs/gateway',
     usedBy: ['All 11 agents', 'Model Usage', 'Workflow Runs'],
-    notes: 'Route configuration is read server-side only. Agent model assignments shown in the UI are sample data.',
+    notes: 'Inference requests use the fixed Kilo Gateway HTTPS endpoint. API keys stay server-side; the test sends one fixed prompt capped at 16 output tokens, may incur a small model charge, and writes returned usage to Supabase.',
   },
   {
     id: 'supabase',

@@ -26,6 +26,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { formatDateTime } from '@/lib/format'
+import { testKiloGatewayAction } from '@/app/actions/integrations'
 import type { Integration, IntegrationKey } from '@/lib/types'
 
 const ICONS: Record<IntegrationKey, React.ComponentType<{ className?: string }>> = {
@@ -40,26 +41,47 @@ type TestState =
   | { status: 'testing' }
   | { status: 'done'; ok: boolean; message: string }
 
-export function IntegrationsManager({ integrations }: { integrations: Integration[] }) {
+export function IntegrationsManager({ integrations, kiloConfigured }: { integrations: Integration[]; kiloConfigured: boolean }) {
   const [tests, setTests] = useState<Record<string, TestState>>({})
   const [configTarget, setConfigTarget] = useState<Integration | null>(null)
 
-  const testConnection = (integration: Integration) => {
+  const testConnection = async (integration: Integration) => {
     setTests((current) => ({ ...current, [integration.id]: { status: 'testing' } }))
-    // Front-end placeholder: no outbound request is made because no credentials exist.
-    window.setTimeout(() => {
-      const ok = integration.status === 'configured'
+
+    if (integration.id !== 'kilo') {
       setTests((current) => ({
         ...current,
         [integration.id]: {
           status: 'done',
-          ok,
-          message: ok
-            ? 'Connection healthy. The server route responded successfully.'
-            : `Not connected — missing ${integration.missingConfig.join(', ')}. No request was sent.`,
+          ok: false,
+          message: 'A live connection test is not implemented for this service yet. No outbound request was sent.',
         },
       }))
-    }, 700)
+      return
+    }
+
+    try {
+      const result = await testKiloGatewayAction()
+      setTests((current) => ({
+        ...current,
+        [integration.id]: {
+          status: 'done',
+          ok: result.success,
+          message: result.success
+            ? `Kilo responded with ${result.model} in ${result.latencyMs} ms · ${result.inputTokens + result.outputTokens} tokens · ${result.costUsd == null ? 'cost not returned' : `$${result.costUsd.toFixed(6)}`}. Usage record saved to Supabase.`
+            : result.message,
+        },
+      }))
+    } catch {
+      setTests((current) => ({
+        ...current,
+        [integration.id]: {
+          status: 'done',
+          ok: false,
+          message: 'The test action could not be completed. No successful connection was recorded.',
+        },
+      }))
+    }
   }
 
   return (
@@ -102,7 +124,7 @@ export function IntegrationsManager({ integrations }: { integrations: Integratio
                       variant="outline"
                       size="sm"
                       onClick={() => testConnection(integration)}
-                      disabled={test.status === 'testing'}
+                      disabled={test.status === 'testing' || (integration.id === 'kilo' && !kiloConfigured)}
                     >
                       {test.status === 'testing' ? (
                         <LoaderCircle className="animate-spin" data-icon="inline-start" />
@@ -124,7 +146,7 @@ export function IntegrationsManager({ integrations }: { integrations: Integratio
                 <dl className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 xl:grid-cols-4">
                   <div className="bg-card px-3 py-2.5">
                     <dt className="label-mono text-[9.5px]">Connection status</dt>
-                    <dd className="mt-1 text-[12.5px] font-medium">Not connected</dd>
+                    <dd className="mt-1 text-[12.5px] font-medium">{integration.status === 'configured' ? 'Connected' : integration.status === 'partial' ? 'Credentials present · test pending' : 'Not connected'}</dd>
                   </div>
                   <div className="bg-card px-3 py-2.5">
                     <dt className="label-mono text-[9.5px]">Configuration</dt>
@@ -157,6 +179,9 @@ export function IntegrationsManager({ integrations }: { integrations: Integratio
                       </li>
                     ))}
                   </ul>
+                  {integration.missingConfig.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">All required environment variables are present.</p>
+                  ) : null}
                   <p className="text-xs leading-relaxed text-muted-foreground">{integration.notes}</p>
                 </div>
 
@@ -183,7 +208,7 @@ export function IntegrationsManager({ integrations }: { integrations: Integratio
                     variant="outline"
                     size="sm"
                     onClick={() => testConnection(integration)}
-                    disabled={test.status === 'testing'}
+                    disabled={test.status === 'testing' || (integration.id === 'kilo' && !kiloConfigured)}
                   >
                     <ShieldCheck data-icon="inline-start" />
                     Test connection
