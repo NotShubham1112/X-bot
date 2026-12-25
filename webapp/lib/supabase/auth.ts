@@ -20,14 +20,19 @@ export async function getCurrentUser(): Promise<SupabaseUser | null> {
   if (!accessToken) return null
 
   const { url, anonKey } = getSupabasePublicEnvironment()
-  const response = await fetch(`${url}/auth/v1/user`, {
+  let response: Response
+  try {
+    response = await fetch(`${url}/auth/v1/user`, {
     headers: {
       apikey: anonKey,
       Authorization: `Bearer ${accessToken}`,
     },
     cache: 'no-store',
     signal: AbortSignal.timeout(5000),
-  })
+    })
+  } catch {
+    return null
+  }
 
   if (!response.ok) return null
   return (await response.json()) as SupabaseUser
