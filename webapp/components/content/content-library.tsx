@@ -305,13 +305,17 @@ export function ContentLibrary({
           <div className="mx-auto grid size-10 place-items-center rounded-full border bg-muted">
             <Library className="size-4 text-muted-foreground" />
           </div>
-          <p className="mt-3 text-sm font-medium">No posts match these filters</p>
+          <p className="mt-3 text-sm font-medium">{posts.length === 0 ? 'No saved posts yet' : 'No posts match these filters'}</p>
           <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-            Try a broader search term, a different category, or reset the status and quality filters.
+            {posts.length === 0
+              ? 'Generated posts will appear here after they are saved to your workspace.'
+              : 'Try a broader search term, a different category, or reset the status and quality filters.'}
           </p>
-          <Button className="mt-4" variant="outline" size="sm" onClick={clearFilters}>
-            Clear filters
-          </Button>
+          {posts.length > 0 ? (
+            <Button className="mt-4" variant="outline" size="sm" onClick={clearFilters}>
+              Clear filters
+            </Button>
+          ) : null}
         </div>
       ) : view === 'list' ? (
         <div className="overflow-hidden panel">
