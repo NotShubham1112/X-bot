@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { redirect } from 'next/navigation'
+import { getCurrentUser } from '@/lib/supabase/auth'
 import { AppShell } from '@/components/app-shell/app-shell'
 import type { SearchItem } from '@/components/app-shell/command-menu'
 import { navGroups } from '@/components/app-shell/nav'
@@ -7,7 +9,10 @@ import { posts } from '@/lib/data/posts'
 import { researchSources } from '@/lib/data/research'
 import { STAGE_DEFS, getTodaysRun } from '@/lib/data/runs'
 
-export default function AppLayout({ children }: { children: ReactNode }) {
+export default async function AppLayout({ children }: { children: ReactNode }) {
+  const user = await getCurrentUser()
+  const ownerEmail = process.env.CONTENT_STUDIO_OWNER_EMAIL?.trim().toLowerCase()
+  if (!user?.email || !ownerEmail || user.email.toLowerCase() !== ownerEmail) redirect('/login')
   const run = getTodaysRun()
   const activeStage =
     run.stages.find((stage) => stage.status === 'running') ??
@@ -46,7 +51,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const runLabel = `${activeStage.name} · ${activeStage.progress}%`
 
   return (
-    <AppShell searchItems={searchItems} runLabel={runLabel}>
+    <AppShell searchItems={searchItems} runLabel={runLabel} userEmail={user.email}>
       {children}
     </AppShell>
   )
