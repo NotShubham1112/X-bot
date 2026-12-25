@@ -18,17 +18,19 @@ From the webapp directory:
 
     Copy-Item .env.example .env.local
 
-Set the three Supabase values in .env.local. Never commit .env.local.
+Set all four values in .env.local, including CONTENT_STUDIO_OWNER_EMAIL. Never commit .env.local.
 The service-role key is privileged and must only be used by server-side modules.
 
 ## 3. Apply the database migration
 
-Open Supabase → SQL Editor, create a new query, and run the complete contents of:
+Open Supabase → SQL Editor and run both migration files in numeric order:
 
     supabase/migrations/202612250001_initial_content_studio.sql
+    supabase/migrations/202612250002_atomic_content_versions.sql
 
-The migration creates user-scoped tables, indexes, update timestamps, and Row Level
-Security policies. It does not create a user or enable public access.
+They create user-scoped tables, indexes, update timestamps, Row Level Security policies,
+and an atomic database function for saving post edits with a matching version snapshot.
+They do not create a user or enable public access.
 
 ## 4. Verify connectivity
 
@@ -47,16 +49,17 @@ The endpoint intentionally never returns keys, project secrets, or raw provider 
 
 ## 5. Single-user authentication
 
-Create the first user manually in Supabase → Authentication → Users.
-Public sign-up should remain disabled for this private workspace. The next phase will
-wire the login/session flow and enforce authentication on application routes before
-the service-role repository is connected to user data.
+Create the owner user manually in Supabase → Authentication → Users and confirm the email.
+Set CONTENT_STUDIO_OWNER_EMAIL to that exact email. Public sign-up should remain disabled.
+The login page uses Supabase password authentication, and the application proxy validates
+and refreshes the owner's session. The owner email is checked both at login and on every
+protected workspace request.
 
 ## Security notes
 
-- RLS is enabled on every application table in this migration.
-- The service-role key bypasses RLS. Every future admin query must therefore scope
-  reads and writes by the authenticated user's ID.
+- RLS is enabled on every application table in the migrations.
+- The service-role key bypasses RLS. Server queries must explicitly scope reads and
+  writes by the authenticated user's ID; the current content and brand-memory queries do so.
 - Do not put service-role credentials in NEXT_PUBLIC_* variables.
 - Keep the Storage bucket private. Use signed URLs for browser previews/downloads.
 - Do not create a public policy for generated content or research data.
@@ -77,3 +80,13 @@ The application stores access and refresh tokens in HttpOnly, Secure (production
 SameSite=Lax cookies. Tokens are never written to localStorage or exposed to client
 JavaScript. The proxy refreshes expired access tokens and rejects any account other
 than the configured owner.
+
+
+## 7. What is persistent in this phase
+
+- Brand Memory reads from and upserts into `brand_memory` for the signed-in owner.
+- Content Library reads rows from `content_posts`; saved post edits create a
+  `content_versions` snapshot atomically.
+- If no content rows exist yet, the UI deliberately shows the labelled demo dataset.
+- Agent definitions, run history, research, analytics, integrations, scheduling and
+  Slack delivery remain demo-only. The workspace displays a prototype-data notice.
