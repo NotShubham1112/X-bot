@@ -10,10 +10,12 @@ export function AppShell({
   children,
   searchItems,
   runLabel,
+  userEmail,
 }: {
   children: React.ReactNode
   searchItems: SearchItem[]
   runLabel: string
+  userEmail: string
 }) {
   const [collapsed, setCollapsed] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
@@ -49,7 +51,7 @@ export function AppShell({
       </a>
 
       <aside className="sticky top-0 hidden h-svh shrink-0 lg:block">
-        <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)} />
+        <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)} userEmail={userEmail} />
       </aside>
 
       <MobileNavDrawer open={mobileNavOpen} onOpenChange={setMobileNavOpen} />
@@ -59,6 +61,7 @@ export function AppShell({
           onOpenSearch={() => setSearchOpen(true)}
           onOpenMobileNav={() => setMobileNavOpen(true)}
           runLabel={runLabel}
+          userEmail={userEmail}
         />
         <main id="main" className="flex-1 px-4 py-6 md:px-9 md:py-9">
           <div className="mx-auto w-full max-w-[1320px]">{children}</div>
