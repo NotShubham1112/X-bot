@@ -6,9 +6,11 @@ import { Sidebar } from '@/components/app-shell/sidebar'
 export function MobileNavDrawer({
   open,
   onOpenChange,
+  userEmail,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  userEmail: string
 }) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -24,6 +26,7 @@ export function MobileNavDrawer({
             showToggle={false}
             onNavigate={() => onOpenChange(false)}
             onClose={() => onOpenChange(false)}
+            userEmail={userEmail}
           />
         </Dialog.Popup>
       </Dialog.Portal>

@@ -62,13 +62,16 @@ export function Topbar({
   onOpenSearch,
   onOpenMobileNav,
   runLabel,
+  userEmail,
 }: {
   onOpenSearch: () => void
   onOpenMobileNav: () => void
   runLabel: string
+  userEmail: string
 }) {
   const pathname = usePathname()
   const meta = getPageMeta(pathname)
+  const initials = userEmail.split('@')[0].slice(0, 2).toUpperCase()
 
   return (
     <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-border/60 bg-background/70 px-4 backdrop-blur-xl backdrop-saturate-150 md:px-8">
@@ -192,17 +195,15 @@ export function Topbar({
           >
             <Avatar className="size-8">
               <AvatarFallback className="bg-primary/12 text-[11.5px] font-semibold text-primary">
-                AK
+                {initials}
               </AvatarFallback>
             </Avatar>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56 min-w-56">
             <DropdownMenuGroup>
               <DropdownMenuLabel className="px-2 py-1.5">
-                <span className="block text-[13px] font-medium text-foreground">Avery Kim</span>
-                <span className="block text-xs font-normal text-muted-foreground">
-                  Content Lead
-                </span>
+                <span className="block text-[13px] font-medium text-foreground">{userEmail.split("@")[0]}</span>
+                <span className="block text-xs font-normal text-muted-foreground">{userEmail}</span>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem render={<Link href="/settings" />}>Settings</DropdownMenuItem>

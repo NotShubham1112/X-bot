@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
+import { signOutAction } from '@/app/actions/auth'
 
 export function StudioMark({ className }: { className?: string }) {
   return (
@@ -95,13 +96,16 @@ export function Sidebar({
   onNavigate,
   onClose,
   showToggle = true,
+  userEmail,
 }: {
   collapsed: boolean
   onToggle?: () => void
   onNavigate?: () => void
   onClose?: () => void
   showToggle?: boolean
+  userEmail: string
 }) {
+  const initials = userEmail.split('@')[0].slice(0, 2).toUpperCase()
   const pathname = usePathname()
   const inDrawer = Boolean(onClose)
 
@@ -217,14 +221,14 @@ export function Sidebar({
           >
             <Avatar className="size-8 shrink-0">
               <AvatarFallback className="bg-primary/12 text-[11.5px] font-semibold text-primary">
-                AK
+                {initials}
               </AvatarFallback>
             </Avatar>
             {!collapsed ? (
               <>
                 <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                  <span className="truncate text-[13px] font-medium">Avery Kim</span>
-                  <span className="truncate text-[11px] text-muted-foreground">Content Lead</span>
+                  <span className="truncate text-[13px] font-medium">{userEmail.split("@")[0]}</span>
+                  <span className="truncate text-[11px] text-muted-foreground">{userEmail}</span>
                 </span>
                 <ChevronsUpDown className="size-3.5 text-muted-foreground" />
               </>
@@ -233,10 +237,8 @@ export function Sidebar({
           <DropdownMenuContent side="top" align="start" className="w-60 min-w-60">
             <DropdownMenuGroup>
               <DropdownMenuLabel className="px-2 py-1.5">
-                <span className="block text-[13px] font-medium text-foreground">Avery Kim</span>
-                <span className="block text-xs font-normal text-muted-foreground">
-                  avery@contentstudio.dev
-                </span>
+                <span className="block text-[13px] font-medium text-foreground">{userEmail.split("@")[0]}</span>
+                <span className="block text-xs font-normal text-muted-foreground">{userEmail}</span>
               </DropdownMenuLabel>
               <DropdownMenuItem disabled>
                 <UserRound />
@@ -247,18 +249,26 @@ export function Sidebar({
                 Settings
               </DropdownMenuItem>
             </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem disabled>
-              <LogOut />
-              Sign out
-            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <form action={signOutAction} className="mt-1">
+          <button
+            type="submit"
+            title="Sign out"
+            className={cn(
+              'flex h-9 w-full items-center gap-2.5 rounded-[10px] text-[13px] text-muted-foreground transition-colors outline-none hover:bg-sidebar-accent/55 hover:text-sidebar-foreground focus-visible:ring-[3px] focus-visible:ring-ring/30',
+              collapsed ? 'justify-center px-0' : 'px-3',
+            )}
+          >
+            <LogOut className="size-4 shrink-0" />
+            {!collapsed ? <span>Sign out</span> : <span className="sr-only">Sign out</span>}
+          </button>
+        </form>
         {collapsed ? (
-          <p className="sr-only">Signed in as Avery Kim, Content Lead</p>
+          <p className="sr-only">Signed in as {userEmail}</p>
         ) : (
           <p className="mt-1.5 px-2 text-[11px] leading-relaxed text-muted-foreground">
-            Sample account · auth not connected
+            Private workspace · owner access
           </p>
         )}
       </div>

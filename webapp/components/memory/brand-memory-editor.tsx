@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useTransition } from 'react'
+import { saveBrandMemoryAction } from '@/app/actions/brand-memory'
 import { Check, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -25,6 +26,8 @@ export function BrandMemoryEditor({ sections }: BrandMemoryEditorProps) {
   const [drafts, setDrafts] = useState<Record<string, string>>(() => ({ ...original }))
   const [baseline, setBaseline] = useState<Record<string, string>>(() => ({ ...original }))
   const [tab, setTab] = useState<string>('textual')
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [isPending, startTransition] = useTransition()
 
   const dirtyIds = useMemo(
     () => sections.filter((section) => drafts[section.id] !== baseline[section.id]).map((section) => section.id),
@@ -45,8 +48,16 @@ export function BrandMemoryEditor({ sections }: BrandMemoryEditorProps) {
   }
 
   const save = () => {
-    // Session-only save: persistence lands with the Supabase integration.
-    setBaseline({ ...drafts })
+    setSaveError(null)
+    const updated = sections.map((section) => ({ ...section, content: drafts[section.id] ?? section.content }))
+    startTransition(async () => {
+      const result = await saveBrandMemoryAction(updated)
+      if (!result.success) {
+        setSaveError(result.error ?? 'Unable to save changes.')
+        return
+      }
+      setBaseline({ ...drafts })
+    })
   }
 
   const discard = () => {
@@ -58,7 +69,9 @@ export function BrandMemoryEditor({ sections }: BrandMemoryEditorProps) {
     <Tabs value={tab} onValueChange={(value) => setTab(String(value))} className="gap-4">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <TabsList className="h-9">
-          {TABS.map((item) => (
+          {saveError ? <p role="alert" className="text-xs text-destructive">{saveError}</p> : null}
+
+      {TABS.map((item) => (
             <TabsTrigger key={item.value} value={item.value} className="h-8 px-3 text-[12.5px]">
               {item.label}
               <span className="hidden font-mono text-[10px] text-muted-foreground sm:inline">
@@ -73,16 +86,16 @@ export function BrandMemoryEditor({ sections }: BrandMemoryEditorProps) {
             {isDirty
               ? `${dirtyIds.length} section${dirtyIds.length === 1 ? '' : 's'} with unsaved edits`
               : savedIds.length > 0
-                ? 'Saved in this session — connect Supabase to persist brand memory.'
-                : 'Changes are local to this session until Supabase is connected.'}
+                ? 'Saved to Supabase.'
+                : 'Changes are saved to your private workspace when you select Save.'}
           </span>
-          <Button variant="outline" size="sm" onClick={discard} disabled={!isDirty}>
+          <Button variant="outline" size="sm" onClick={discard} disabled={!isDirty || isPending}>
             <RotateCcw data-icon="inline-start" />
             Discard
           </Button>
-          <Button size="sm" onClick={save} disabled={!isDirty}>
+          <Button size="sm" onClick={save} disabled={!isDirty || isPending}>
             <Check data-icon="inline-start" />
-            Save changes
+            {isPending ? 'Saving…' : 'Save changes'}
           </Button>
         </div>
       </div>

@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useTransition } from 'react'
+import { saveContentPostAction } from '@/app/actions/content'
 import Link from 'next/link'
 import {
   ArrowLeft,
@@ -38,6 +39,7 @@ import { cn } from '@/lib/utils'
 
 interface PostEditorProps {
   post: Post
+  isPersisted: boolean
   design: Design | null
   svg: string
   sources: ResearchSource[]
@@ -59,7 +61,7 @@ const checkTone = {
   fail: 'border-destructive/25 bg-destructive/10 text-destructive',
 } as const
 
-export function PostEditor({ post, design, svg, sources, prevPost, nextPost }: PostEditorProps) {
+export function PostEditor({ post, isPersisted, design, svg, sources, prevPost, nextPost }: PostEditorProps) {
   const [title, setTitle] = useState(post.title)
   const [category, setCategory] = useState<Category>(post.category)
   const [body, setBody] = useState(post.body)
@@ -70,18 +72,27 @@ export function PostEditor({ post, design, svg, sources, prevPost, nextPost }: P
   })
   const [regenOpen, setRegenOpen] = useState(false)
   const [regenKind, setRegenKind] = useState<string>('')
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [savedInDatabase, setSavedInDatabase] = useState(false)
+  const [isPending, startTransition] = useTransition()
 
   const dirty = title !== baseline.title || body !== baseline.body || category !== baseline.category
-  const savedInSession =
-    !dirty && (baseline.title !== post.title || baseline.body !== post.body || baseline.category !== post.category)
   const charCount = body.length
   const wordCount = countWords(body)
 
   const paragraphs = useMemo(() => body.split(/\n\n+/).filter(Boolean).length, [body])
 
   const save = () => {
-    // Session-only edit. Supabase persistence is not connected.
-    setBaseline({ title, body, category })
+    setSaveError(null)
+    startTransition(async () => {
+      const result = await saveContentPostAction({ id: post.id, title, body, category })
+      if (!result.success) {
+        setSaveError(result.error ?? 'Unable to save this post.')
+        return
+      }
+      setBaseline({ title, body, category })
+      setSavedInDatabase(true)
+    })
   }
 
   const reset = () => {
@@ -225,19 +236,22 @@ export function PostEditor({ post, design, svg, sources, prevPost, nextPost }: P
                 </span>
               </div>
 
+              {saveError ? <p role="alert" className="text-xs text-destructive">{saveError}</p> : null}
               <div className="flex flex-wrap items-center gap-2 border-t pt-3">
-                <Button size="sm" onClick={save} disabled={!dirty}>
-                  Save changes
+                <Button size="sm" onClick={save} disabled={!dirty || !isPersisted || isPending}>
+                  {isPending ? "Saving…" : "Save changes"}
                 </Button>
-                <Button size="sm" variant="outline" onClick={reset} disabled={!dirty}>
+                <Button size="sm" variant="outline" onClick={reset} disabled={!dirty || isPending}>
                   Discard edits
                 </Button>
                 <span className="text-[11px] text-muted-foreground" aria-live="polite">
                   {dirty
-                    ? 'Unsaved edits — local to this session.'
-                    : savedInSession
-                      ? 'Saved in this session — refresh resets it. Persistence needs Supabase.'
-                      : 'Edits are kept in this session only; Supabase is not connected.'}
+                    ? isPersisted ? 'Unsaved edits.' : 'Demo record — edits cannot be persisted.'
+                    : savedInDatabase
+                      ? 'Saved to Supabase. A new revision was recorded.'
+                      : isPersisted
+                        ? 'Changes are saved to your private workspace.'
+                        : 'This is sample content, not a database record.'}
                 </span>
               </div>
             </div>
