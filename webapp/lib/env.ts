@@ -28,8 +28,7 @@ export function getSupabasePublicEnvironment(): { url: string; anonKey: string }
 }
 
 export function getSupabaseEnvironment(): SupabaseEnvironment {
-  const url = readRequired('NEXT_PUBLIC_SUPABASE_URL').replace(/\/$/, '')
-  const anonKey = readRequired('NEXT_PUBLIC_SUPABASE_ANON_KEY')
+  const { url, anonKey } = getSupabasePublicEnvironment()
   const serviceRoleKey = readRequired('SUPABASE_SERVICE_ROLE_KEY')
 
   if (serviceRoleKey === anonKey) {
