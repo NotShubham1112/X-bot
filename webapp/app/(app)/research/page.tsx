@@ -18,10 +18,8 @@ interface ResearchPageProps {
 
 export default async function ResearchPage({ searchParams }: ResearchPageProps) {
   const { source } = await searchParams
-  const [researchSources, savedPosts] = await Promise.all([
-    getPersistentResearchSources(),
-    getPersistentContentPosts(),
-  ])
+  const savedPosts = await getPersistentContentPosts()
+  const researchSources = await getPersistentResearchSources(savedPosts)
   const postIndex = Object.fromEntries(
     savedPosts.map((post) => [post.id, { id: post.id, title: post.title, category: post.category }]),
   )
