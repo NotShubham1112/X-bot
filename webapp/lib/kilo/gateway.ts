@@ -32,6 +32,7 @@ type KiloChatResponse = {
   usage?: KiloGatewayUsage
   error?: unknown
   error_type?: string
+  message?: unknown
 }
 
 export type KiloCompletion = {
@@ -100,13 +101,27 @@ export function getKiloDefaultModel(): string {
 }
 
 function safeProviderErrorDetail(value: unknown): string | null {
-  const raw = typeof value === 'string'
-    ? value
-    : value && typeof value === 'object' && 'message' in value && typeof value.message === 'string'
-      ? value.message
-      : null
+  let raw: string | null = null
+
+  if (typeof value === 'string') {
+    raw = value
+  } else if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>
+    raw = ['message', 'title', 'detail']
+      .map((key) => record[key])
+      .find((candidate): candidate is string => typeof candidate === 'string' && candidate.trim().length > 0) ?? null
+  }
+
   if (!raw) return null
-  return raw.replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, 180) || null
+
+  return raw
+    .replace(/Bearer\s+[^\s"']+/gi, 'Bearer [redacted]')
+    .replace(/\bkilo_pat_[A-Za-z0-9._-]+\b/gi, '[redacted token]')
+    .replace(/\beyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[redacted token]')
+    .replace(/[\r\n\t\u0000-\u001f]+/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+    .slice(0, 180) || null
 }
 
 function messageForFailure(status: number, code?: string): { code: string; message: string } {
@@ -156,7 +171,7 @@ export async function createKiloChatCompletion(input: {
   }
 
   const model = input.model?.trim() || getKiloDefaultModel()
-  if (!model || model.length > 200 || /[\s\u0000-\u001f]/.test(model)) {
+  if (!model || model.length > 200 || /[\\s\\u0000-\\u001f]/.test(model)) {
     throw new KiloGatewayError('The configured Kilo model ID is invalid.', 'invalid_model')
   }
   const temperature = input.temperature ?? 0.2
@@ -206,8 +221,16 @@ export async function createKiloChatCompletion(input: {
 
   if (!response.ok) {
     const errorType = payload && typeof payload.error_type === 'string' ? payload.error_type : undefined
-    const mapped = messageForFailure(response.status, errorType)
-    throw new KiloGatewayError(mapped.message, mapped.code, response.status)
+    const safeErrorType = errorType && /^[a-z0-9_.-]{1,64}$/i.test(errorType) ? errorType : undefined
+    const mapped = messageForFailure(response.status, safeErrorType)
+    const providerDetail = safeProviderErrorDetail(payload?.error)
+      ?? safeProviderErrorDetail(payload?.message)
+    const diagnostics = [
+      safeErrorType ? `Kilo error type: ${safeErrorType}.` : null,
+      providerDetail ? `Provider detail: ${providerDetail}` : null,
+    ].filter(Boolean).join(' ')
+    const message = diagnostics ? `${mapped.message} ${diagnostics}` : mapped.message
+    throw new KiloGatewayError(message, mapped.code, response.status)
   }
   if (!payload || !Array.isArray(payload.choices) || !payload.choices[0]) {
     throw new KiloGatewayError('Kilo returned an invalid chat-completion response.', 'invalid_response', response.status)
