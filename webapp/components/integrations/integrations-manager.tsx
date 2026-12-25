@@ -60,17 +60,28 @@ export function IntegrationsManager({ integrations, kiloConfigured }: { integrat
       return
     }
 
-    const result = await testKiloGatewayAction()
-    setTests((current) => ({
-      ...current,
-      [integration.id]: {
-        status: 'done',
-        ok: result.success,
-        message: result.success
-          ? `Kilo responded with ${result.model} in ${result.latencyMs} ms · ${result.inputTokens + result.outputTokens} tokens · ${result.costUsd == null ? 'cost not returned' : `${result.costUsd.toFixed(6)}`}. Usage record saved to Supabase.`
-          : result.message,
-      },
-    }))
+    try {
+      const result = await testKiloGatewayAction()
+      setTests((current) => ({
+        ...current,
+        [integration.id]: {
+          status: 'done',
+          ok: result.success,
+          message: result.success
+            ? `Kilo responded with ${result.model} in ${result.latencyMs} ms · ${result.inputTokens + result.outputTokens} tokens · ${result.costUsd == null ? 'cost not returned' : `${result.costUsd.toFixed(6)}`}. Usage record saved to Supabase.`
+            : result.message,
+        },
+      }))
+    } catch {
+      setTests((current) => ({
+        ...current,
+        [integration.id]: {
+          status: 'done',
+          ok: false,
+          message: 'The test action could not be completed. No successful connection was recorded.',
+        },
+      }))
+    }
   }
 
   return (
