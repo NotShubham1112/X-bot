@@ -74,7 +74,7 @@ function groupRows(rows: DesignAssetRow[]): AssetGroup[] {
   for (const row of rows) {
     const metadata = row.metadata ?? {}
     const metadataKey = typeof metadata.design_id === 'string' ? metadata.design_id : null
-    const key = metadataKey ?? row.post_id ?? row.title
+    const key = row.post_id ?? metadataKey ?? row.title
     const group = groups.get(key) ?? {
       key,
       title: stringValue(metadata.design_title, row.title),
@@ -95,7 +95,7 @@ function groupRows(rows: DesignAssetRow[]): AssetGroup[] {
     })
 }
 
-async function toDesign(group: AssetGroup): Promise<Design> {
+async function toDesign(group: AssetGroup, userId: string): Promise<Design> {
   const source = group.svg ?? group.png
   if (!source) throw new Error('Design asset group has no files')
   const metadata = source.metadata ?? {}
@@ -107,9 +107,17 @@ async function toDesign(group: AssetGroup): Promise<Design> {
   )
   const typeValue = stringValue(metadata.designType ?? metadata.design_type, 'unknown')
   const type = DESIGN_TYPES.has(typeValue as DesignType) ? (typeValue as DesignType) : 'unknown'
+  const signOwnedAsset = (row?: DesignAssetRow) => {
+    if (!row) return Promise.resolve('')
+    const ownerFolder = row.storage_path.split('/')[0]
+    if (ownerFolder !== userId) {
+      throw new Error('Stored design asset path is not scoped to the signed-in user')
+    }
+    return createSignedStorageUrl(BUCKET, row.storage_path, SIGNED_URL_TTL_SECONDS)
+  }
   const [svgPath, pngPath] = await Promise.all([
-    group.svg ? createSignedStorageUrl(BUCKET, group.svg.storage_path, SIGNED_URL_TTL_SECONDS) : Promise.resolve(''),
-    group.png ? createSignedStorageUrl(BUCKET, group.png.storage_path, SIGNED_URL_TTL_SECONDS) : Promise.resolve(''),
+    signOwnedAsset(group.svg),
+    signOwnedAsset(group.png),
   ])
   const id = typeof metadata.design_id === 'string' ? metadata.design_id : source.id
   const slug = slugify(group.title, id)
@@ -154,7 +162,7 @@ export async function getPersistentDesigns(): Promise<{
     `/rest/v1/design_assets?${params.toString()}`,
   )
   const groups = groupRows(rows)
-  const designs = await Promise.all(groups.map(toDesign))
+  const designs = await Promise.all(groups.map((group) => toDesign(group, user.id)))
   const postIds = [...new Set(groups.map((group) => group.postId).filter((id): id is string => Boolean(id)))]
 
   if (!postIds.length) return { designs, posts: {} }
