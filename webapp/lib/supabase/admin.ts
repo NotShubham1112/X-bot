@@ -61,6 +61,35 @@ export async function checkSupabaseConnection(): Promise<{ ok: boolean; status: 
   return { ok: response.ok, status: response.status }
 }
 
+export async function createSignedStorageUrl(
+  bucket: string,
+  objectPath: string,
+  expiresInSeconds = 3600,
+): Promise<string> {
+  if (!/^[a-z0-9-]+$/.test(bucket)) throw new Error('Invalid storage bucket name')
+  if (!objectPath || objectPath.startsWith('/') || objectPath.split('/').some((part) => !part || part === '.' || part === '..')) {
+    throw new Error('Invalid storage object path')
+  }
+  if (!Number.isInteger(expiresInSeconds) || expiresInSeconds < 60 || expiresInSeconds > 604800) {
+    throw new Error('Signed URL expiry must be between 60 seconds and 7 days')
+  }
+
+  const encodedPath = objectPath.split('/').map(encodeURIComponent).join('/')
+  const result = await supabaseAdminRequest<{ signedURL?: string }>(
+    `/storage/v1/object/sign/${bucket}/${encodedPath}`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ expiresIn: expiresInSeconds }),
+    },
+  )
+  if (!result.signedURL) throw new Error('Supabase Storage did not return a signed URL')
+
+  const { url } = getSupabaseEnvironment()
+  if (/^https?:\\/\\//i.test(result.signedURL)) return result.signedURL
+  if (result.signedURL.startsWith('/storage/v1/')) return `${url}${result.signedURL}`
+  return `${url}/storage/v1/${result.signedURL.replace(/^\\//, '')}`
+}
+
 export async function uploadSupabaseAsset(
   bucket: string,
   objectPath: string,
