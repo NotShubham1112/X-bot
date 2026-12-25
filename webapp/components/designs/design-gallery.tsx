@@ -3,19 +3,17 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ArrowUpRight, Image as ImageIcon, Shapes } from 'lucide-react'
-import { DesignArt } from '@/components/shared/design-frame'
 import { formatShortDate } from '@/lib/format'
 import { DESIGN_TYPES, type Design, type DesignType } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 interface DesignGalleryProps {
   designs: Design[]
-  svgs: Record<string, string>
   posts: Record<string, { id: string; title: string }>
 }
 
-export function DesignGallery({ designs, svgs, posts }: DesignGalleryProps) {
-  const [filter, setFilter] = useState<DesignType | 'all'>('all')
+export function DesignGallery({ designs, posts }: DesignGalleryProps) {
+  const [filter, setFilter] = useState<DesignType | 'unknown' | 'all'>('all')
 
   const counts = useMemo(() => {
     const map = new Map<string, number>()
@@ -25,10 +23,10 @@ export function DesignGallery({ designs, svgs, posts }: DesignGalleryProps) {
   }, [designs])
 
   const visible = filter === 'all' ? designs : designs.filter((design) => design.type === filter)
-
-  const filters: { value: DesignType | 'all'; label: string }[] = [
+  const filters: { value: DesignType | 'unknown' | 'all'; label: string }[] = [
     { value: 'all', label: 'All designs' },
     ...DESIGN_TYPES.map((type) => ({ value: type.value, label: type.plural })),
+    { value: 'unknown', label: 'Unclassified' },
   ]
 
   return (
@@ -45,17 +43,12 @@ export function DesignGallery({ designs, svgs, posts }: DesignGalleryProps) {
               className={cn(
                 'inline-flex h-8 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25',
                 active
-                  ? 'bg-primary text-primary-foreground shadow-[0_1px_2px_rgba(0,122,255,0.3)]'
+                  ? 'bg-primary text-primary-foreground'
                   : 'bg-secondary/70 text-secondary-foreground hover:bg-secondary',
               )}
             >
               {item.label}
-              <span
-                className={cn(
-                  'tabular font-mono text-[10px]',
-                  active ? 'text-primary-foreground/75' : 'text-muted-foreground/75',
-                )}
-              >
+              <span className={cn('tabular font-mono text-[10px]', active ? 'text-primary-foreground/75' : 'text-muted-foreground/75')}>
                 {counts.get(item.value) ?? 0}
               </span>
             </button>
@@ -68,15 +61,22 @@ export function DesignGallery({ designs, svgs, posts }: DesignGalleryProps) {
           <div className="mx-auto grid size-10 place-items-center rounded-full border bg-muted">
             <Shapes className="size-4 text-muted-foreground" />
           </div>
-          <p className="mt-3 text-sm font-medium">No designs of this type yet</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            The SVG Designer adds one original graphic per post, across six layout templates.
+          <p className="mt-3 text-sm font-medium">
+            {designs.length === 0 ? 'No saved design assets yet' : 'No designs in this category'}
+          </p>
+          <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
+            {designs.length === 0
+              ? 'SVG originals and PNG previews will appear after the renderer stores them in your workspace.'
+              : 'Choose another design family to view its saved assets.'}
           </p>
         </div>
       ) : (
         <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((design) => {
             const post = design.postId ? posts[design.postId] : undefined
+            const previewUrl = design.pngPath || design.svgPath
+            const hasDimensions = design.width > 0 && design.height > 0
+            const hasAnyFile = Boolean(design.svgPath || design.pngPath)
             return (
               <li key={design.id}>
                 <Link
@@ -84,23 +84,28 @@ export function DesignGallery({ designs, svgs, posts }: DesignGalleryProps) {
                   className="group flex h-full flex-col overflow-hidden panel transition-colors outline-none hover:border-input focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   <div className="relative flex h-[252px] items-center justify-center border-b bg-muted/60 p-3.5">
-                    <div
-                      className="overflow-hidden rounded-md shadow-[0_1px_2px_rgba(20,22,24,0.06),0_10px_28px_-14px_rgba(20,22,24,0.25)] ring-1 ring-foreground/10"
-                      style={{
-                        width: '100%',
-                        maxWidth: `${232 * (design.width / design.height)}px`,
-                        aspectRatio: design.aspectRatio.replace(':', ' / '),
-                      }}
-                    >
-                      <DesignArt svg={svgs[design.slug]} className="h-full w-full" />
-                    </div>
+                    {previewUrl ? (
+                      // SVG/PNG is loaded as an image resource, never injected as HTML.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={previewUrl}
+                        alt={design.title}
+                        className="max-h-full max-w-full rounded-md object-contain shadow-[0_1px_2px_rgba(20,22,24,0.06),0_10px_28px_-14px_rgba(20,22,24,0.25)] ring-1 ring-foreground/10"
+                        style={{ aspectRatio: hasDimensions ? `${design.width} / ${design.height}` : undefined }}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="grid size-12 place-items-center rounded-full border bg-card">
+                        <ImageIcon className="size-5 text-muted-foreground" />
+                      </div>
+                    )}
                     <div className="absolute top-4 left-4 flex gap-1">
-                      <span className="rounded border border-foreground/10 bg-card/95 px-1.5 py-0.5 font-mono text-[9.5px] font-medium tracking-wide text-foreground/80 uppercase">
-                        SVG
-                      </span>
-                      <span className="rounded border border-foreground/10 bg-card/95 px-1.5 py-0.5 font-mono text-[9.5px] font-medium tracking-wide text-foreground/80 uppercase">
-                        PNG
-                      </span>
+                      {design.svgPath ? (
+                        <span className="rounded border border-foreground/10 bg-card/95 px-1.5 py-0.5 font-mono text-[9.5px] font-medium tracking-wide text-foreground/80">SVG</span>
+                      ) : null}
+                      {design.pngPath ? (
+                        <span className="rounded border border-foreground/10 bg-card/95 px-1.5 py-0.5 font-mono text-[9.5px] font-medium tracking-wide text-foreground/80">PNG</span>
+                      ) : null}
                     </div>
                     <span className="absolute top-4 right-4 rounded border border-foreground/10 bg-card/95 px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-foreground/80">
                       {design.aspectRatio}
@@ -116,7 +121,7 @@ export function DesignGallery({ designs, svgs, posts }: DesignGalleryProps) {
                     </div>
 
                     <p className="line-clamp-1 text-xs text-muted-foreground">
-                      {post ? `Post: ${post.title}` : 'Unassigned design'}
+                      {post ? `Post: ${post.title}` : design.type === 'unknown' ? 'Design type not recorded' : design.type}
                     </p>
 
                     <dl className="mt-auto grid grid-cols-2 gap-x-3 gap-y-1.5 border-t pt-3 font-mono text-[10.5px]">
@@ -131,16 +136,18 @@ export function DesignGallery({ designs, svgs, posts }: DesignGalleryProps) {
                       <div>
                         <dt className="text-muted-foreground">Dimensions</dt>
                         <dd className="tabular text-foreground/85">
-                          {design.width} × {design.height}
+                          {hasDimensions ? `${design.width} × ${design.height}` : 'Not recorded'}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-muted-foreground">File size</dt>
+                        <dt className="text-muted-foreground">File sizes</dt>
                         <dd className="tabular text-foreground/85">
-                          {design.svgSizeKb.toFixed(1)} KB · {design.pngSizeKb.toFixed(0)} KB PNG
+                          {design.svgSizeKb > 0 ? `${design.svgSizeKb.toFixed(1)} KB SVG` : '—'}
+                          {design.pngSizeKb > 0 ? ` · ${design.pngSizeKb.toFixed(0)} KB PNG` : ''}
                         </dd>
                       </div>
                     </dl>
+                    {!hasAnyFile ? <p className="text-[11px] text-muted-foreground">File metadata exists, but no downloadable file is attached.</p> : null}
                   </div>
                 </Link>
               </li>
@@ -151,7 +158,7 @@ export function DesignGallery({ designs, svgs, posts }: DesignGalleryProps) {
 
       <p className="flex items-center gap-1.5 border-t pt-4 font-mono text-[11px] text-muted-foreground">
         <ImageIcon className="size-3.5" aria-hidden="true" />
-        {designs.length} original SVGs · every design is authored for one post and rendered to PNG at 1800 px wide.
+        {designs.length} saved design groups · private Storage assets
       </p>
     </div>
   )
