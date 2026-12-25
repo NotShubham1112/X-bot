@@ -2,12 +2,14 @@ import type { Metadata } from 'next'
 import { ResearchLibrary } from '@/components/research/research-library'
 import { MetricStrip } from '@/components/shared/metric-strip'
 import { PageHeader } from '@/components/shared/page-header'
-import { posts } from '@/lib/data/posts'
-import { researchSources } from '@/lib/data/research'
+import { getPersistentResearchSources } from '@/lib/data/supabase-research'
+import { getPersistentContentPosts } from '@/lib/data/supabase-content'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Research Library',
-  description: 'Every source collected by the research agents, with verification status and linked posts.',
+  description: 'Browse saved research sources, verification status and linked posts from your private workspace.',
 }
 
 interface ResearchPageProps {
@@ -16,28 +18,32 @@ interface ResearchPageProps {
 
 export default async function ResearchPage({ searchParams }: ResearchPageProps) {
   const { source } = await searchParams
+  const [researchSources, savedPosts] = await Promise.all([
+    getPersistentResearchSources(),
+    getPersistentContentPosts(),
+  ])
   const postIndex = Object.fromEntries(
-    posts.map((post) => [post.id, { id: post.id, title: post.title, category: post.category }]),
+    savedPosts.map((post) => [post.id, { id: post.id, title: post.title, category: post.category }]),
   )
   const verified = researchSources.filter((item) => item.verification === 'verified').length
-  const unverified = researchSources.filter((item) => item.verification === 'unverified').length
-  const domains = new Set(researchSources.map((item) => item.domain)).size
+  const needsReview = researchSources.filter((item) => item.verification !== 'verified').length
+  const domains = new Set(researchSources.map((item) => item.domain).filter(Boolean)).size
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Workspace · Evidence"
         title="Research Library"
-        description="Primary sources collected by the Technical Researcher and Trend Researcher, mapped to the posts that cite them. Open any source to inspect its summary, key points and verification status."
+        description="Research items saved to your private workspace, with their recorded verification state and links to the posts that cite them."
       />
 
       <MetricStrip
         columns={4}
         metrics={[
-          { label: 'Sources collected', value: researchSources.length, hint: 'AI agents · MCP · LLMs · infrastructure' },
-          { label: 'Verified', value: verified, sub: `of ${researchSources.length}`, hint: 'Primary source or reproducible data' },
-          { label: 'Awaiting verification', value: unverified, hint: 'Flagged claims will not ship without a second source' },
-          { label: 'Unique domains', value: domains, hint: 'Docs, papers, repositories, vendor engineering blogs' },
+          { label: 'Saved sources', value: researchSources.length, hint: 'Rows in your private research library' },
+          { label: 'Verified', value: verified, sub: `of ${researchSources.length}`, hint: 'Using the stored verification status' },
+          { label: 'Needs review', value: needsReview, hint: 'Unverified or disputed records' },
+          { label: 'Source domains', value: researchSources.length ? domains : '—', hint: 'Distinct recorded source domains' },
         ]}
       />
 
@@ -48,7 +54,7 @@ export default async function ResearchPage({ searchParams }: ResearchPageProps) 
       />
 
       <p className="border-t pt-4 font-mono text-[11px] text-muted-foreground">
-        Sample research data · collection runs would read from the configured search providers through the workflow runtime.
+        Live Supabase records · research collection workflows are not connected yet.
       </p>
     </div>
   )
