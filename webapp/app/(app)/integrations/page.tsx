@@ -66,10 +66,10 @@ export default function IntegrationsPage() {
       <div className="flex items-start gap-2.5 rounded-xl border border-info/25 bg-info/5 px-4 py-3 text-xs leading-relaxed text-info">
         <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
         <p>
-          <span className="font-medium">Unconnected by design. </span>
-          Integrations are listed here but not activated. Testing a connection and configuring one are
-          front-end placeholders until the server routes exist; nothing on this page makes an
-          outbound request or writes a credential.
+          <span className="font-medium">Server configuration only. </span>
+          Supabase is connected to the live workspace. Kilo has a real, authenticated smoke test
+          that runs only when you press Test connection; Slack and Vercel Workflows remain inactive.
+          Secret values are never returned to this page.
         </p>
       </div>
 
@@ -96,7 +96,7 @@ export default function IntegrationsPage() {
       <IntegrationsManager integrations={runtimeIntegrations} kiloConfigured={kiloConfigured} />
 
       <p className="border-t pt-4 font-mono text-[11px] text-muted-foreground">
-        {integrations.length} integrations · {requiredVars} required variables · 0 connected
+        {runtimeIntegrations.length} integrations · {requiredVars} required variables · {connectedCount} connected
       </p>
     </div>
   )
