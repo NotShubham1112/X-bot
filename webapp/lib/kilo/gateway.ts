@@ -1,7 +1,7 @@
 import 'server-only'
 
 const KILO_BASE_URL = 'https://ai-gateway.kilo.ai/api/v1'
-const DEFAULT_MODEL = 'anthropic/claude-sonnet-4.6'
+const DEFAULT_MODEL = 'stealth/glyph-cluster'
 const DEFAULT_TIMEOUT_MS = 45_000
 const DEFAULT_MAX_OUTPUT_TOKENS = 2_048
 

@@ -28,7 +28,7 @@ Set the following values in `.env.local` and in Vercel's server/runtime environm
     CONTENT_STUDIO_OWNER_EMAIL=<exact owner email>
     NEXT_PUBLIC_APP_URL=<your deployed app URL>
     KILO_API_KEY=<Kilo personal or service-account key>
-    KILO_DEFAULT_MODEL=anthropic/claude-sonnet-4.6
+    KILO_DEFAULT_MODEL=stealth/glyph-cluster
     KILO_MAX_OUTPUT_TOKENS=2048
     WORKFLOW_SECRET=<random worker API secret>
 
@@ -104,7 +104,7 @@ The endpoint intentionally never returns keys, project secrets, or raw provider 
 The app uses the fixed OpenAI-compatible endpoint
 `https://ai-gateway.kilo.ai/api/v1/chat/completions`. Add `KILO_API_KEY` as a
 server-side Vercel environment variable (never `NEXT_PUBLIC_*`). The optional
-`KILO_DEFAULT_MODEL` defaults to `anthropic/claude-sonnet-4.6`; the optional
+`KILO_DEFAULT_MODEL` defaults to `stealth/glyph-cluster`; the optional
 `KILO_MAX_OUTPUT_TOKENS` defaults to 2,048.
 
 The Integrations page's Kilo test sends a fixed prompt with a maximum of 16 output
@@ -113,9 +113,11 @@ gateway request ID, and any reported cost are written to `model_usage`. If Kilo
 does not return cost data, the database stores NULL rather than a false zero.
 The test does not create content, trigger a workflow, or send Slack messages.
 
-The general server client is capped by `KILO_MAX_OUTPUT_TOKENS`, validates model
-request input, uses a finite timeout and does not automatically retry billable
-requests. A daily dollar-budget reservation is not yet implemented.
+The general server client defaults to `stealth/glyph-cluster` and is capped by
+`KILO_MAX_OUTPUT_TOKENS`. Model availability and zero-cost access depend on the Kilo
+account and must be confirmed with a real inference test. The client validates request
+input, uses a finite timeout and does not automatically retry billable requests. A
+daily dollar-budget reservation is not yet implemented. No paid fallback is configured.
 
 ## Persisted run queue and worker API
 
