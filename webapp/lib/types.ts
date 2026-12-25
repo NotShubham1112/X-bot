@@ -53,6 +53,7 @@ export type ResearchCategory =
   | 'Open source'
   | 'MCP'
   | 'Infrastructure'
+  | 'Other'
 
 export const RESEARCH_CATEGORIES: ResearchCategory[] = [
   'AI agents',
@@ -62,6 +63,7 @@ export const RESEARCH_CATEGORIES: ResearchCategory[] = [
   'Open source',
   'MCP',
   'Infrastructure',
+  'Other',
 ]
 
 export type VerificationStatus = 'verified' | 'unverified' | 'disputed'
@@ -138,7 +140,7 @@ export interface ResearchSource {
   discoveredDate: string
   category: ResearchCategory
   verification: VerificationStatus
-  relevance: number
+  relevance: number | null
   relatedPostIds: string[]
   keyPoints: string[]
 }
