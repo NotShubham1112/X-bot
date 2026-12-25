@@ -120,6 +120,15 @@ export async function createKiloChatCompletion(input: {
   if (!Array.isArray(input.messages) || input.messages.length === 0 || input.messages.length > 40) {
     throw new KiloGatewayError('Provide between 1 and 40 chat messages.', 'invalid_request')
   }
+  const promptCharacters = input.messages.reduce((total, message) => {
+    if (!message || !['system', 'user', 'assistant'].includes(message.role) || typeof message.content !== 'string') {
+      throw new KiloGatewayError('Each message must have a supported role and text content.', 'invalid_request')
+    }
+    return total + message.content.length
+  }, 0)
+  if (promptCharacters > 160_000) {
+    throw new KiloGatewayError('The combined prompt exceeds the 160,000-character safety limit.', 'prompt_too_large')
+  }
   if (!Number.isInteger(input.maxTokens) || input.maxTokens < 1) {
     throw new KiloGatewayError('maxTokens must be a positive integer.', 'invalid_request')
   }
