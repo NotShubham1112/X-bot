@@ -3,13 +3,14 @@ import 'server-only'
 import { timingSafeEqual } from 'node:crypto'
 
 export function isWorkflowSecretConfigured(): boolean {
-  return (process.env.WORKFLOW_SECRET?.trim().length ?? 0) >= 32
+  const secret = process.env.WORKFLOW_SECRET?.trim() ?? ''
+  return Buffer.byteLength(secret, 'utf8') >= 32
 }
 
 export function isAuthorizedWorkflowRequest(request: Request): boolean {
   const expected = process.env.WORKFLOW_SECRET?.trim()
   const authorization = request.headers.get('authorization')
-  if (!expected || expected.length < 32 || !authorization) return false
+  if (!expected || Buffer.byteLength(expected, 'utf8') < 32 || !authorization) return false
 
   const match = /^Bearer\s+(.+)$/i.exec(authorization)
   if (!match?.[1]) return false
