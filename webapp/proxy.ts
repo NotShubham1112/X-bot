@@ -4,6 +4,7 @@ const ACCESS_COOKIE = 'content-studio-access'
 const REFRESH_COOKIE = 'content-studio-refresh'
 
 type AuthUser = { id: string; email?: string }
+type RefreshedSession = { access_token?: string; refresh_token?: string; expires_in?: number }
 
 async function readUser(url: string, anonKey: string, accessToken: string): Promise<AuthUser | null> {
   let response: Response
@@ -46,7 +47,7 @@ export async function proxy(request: NextRequest) {
   if (!accessToken) return redirectToLogin(request)
 
   let user = await readUser(url, anonKey, accessToken)
-  let refreshed: { access_token?: string; refresh_token?: string; expires_in?: number } | null = null
+  let refreshed: RefreshedSession | null = null
 
   if (!user && refreshToken) {
     try {
@@ -61,7 +62,7 @@ export async function proxy(request: NextRequest) {
         signal: AbortSignal.timeout(8000),
       })
       if (response.ok) {
-        refreshed = (await response.json()) as typeof refreshed
+        refreshed = (await response.json()) as RefreshedSession
         if (refreshed?.access_token && refreshed.refresh_token) {
           accessToken = refreshed.access_token
           user = await readUser(url, anonKey, accessToken)
