@@ -25,43 +25,19 @@ export async function saveContentPostAction(input: {
 
   try {
     const user = await requireCurrentUser()
-    const filter = `id=eq.${input.id}&user_id=eq.${user.id}`
-    const existing = await supabaseAdminRequest<Array<{ id: string; title: string; body: string }>>(
-      `/rest/v1/content_posts?select=id,title,body&${filter}&limit=1`,
-    )
-    if (!existing[0]) return { success: false, error: 'This post is not in your private database.' }
-
-    const updated = await supabaseAdminRequest<Array<{ id: string }>>(
-      `/rest/v1/content_posts?${filter}`,
+    await supabaseAdminRequest<unknown>(
+      '/rest/v1/rpc/save_content_post_with_version',
       {
-        method: 'PATCH',
-        headers: { Prefer: 'return=representation' },
+        method: 'POST',
         body: JSON.stringify({
-          title: input.title.trim(),
-          body: input.body,
-          category: input.category,
+          p_user_id: user.id,
+          p_post_id: input.id,
+          p_title: input.title.trim(),
+          p_body: input.body,
+          p_category: input.category,
         }),
       },
     )
-    if (!updated.length) return { success: false, error: 'The post could not be updated.' }
-
-    const previous = await supabaseAdminRequest<Array<{ version_number: number }>>(
-      `/rest/v1/content_versions?select=version_number&post_id=eq.${input.id}&user_id=eq.${user.id}&order=version_number.desc&limit=1`,
-    )
-    const versionNumber = (previous[0]?.version_number ?? 0) + 1
-
-    await supabaseAdminRequest<unknown>('/rest/v1/content_versions', {
-      method: 'POST',
-      headers: { Prefer: 'return=minimal' },
-      body: JSON.stringify({
-        user_id: user.id,
-        post_id: input.id,
-        version_number: versionNumber,
-        title: input.title.trim(),
-        body: input.body,
-        change_note: 'Saved from Content Studio editor.',
-      }),
-    })
 
     return { success: true }
   } catch {
