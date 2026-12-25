@@ -233,7 +233,7 @@ export function getDesignBySlug(slug: string): Design | undefined {
 export function countByType(): Record<DesignType, number> {
   return designs.reduce(
     (acc, d) => {
-      acc[d.type] += 1
+      if (d.type !== 'unknown') acc[d.type] += 1
       return acc
     },
     {
