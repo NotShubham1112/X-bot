@@ -44,7 +44,7 @@ export default async function DashboardPage() {
             { label: 'Research sources', value: data.researchCount, hint: `${data.verifiedResearchCount} verified sources` },
             { label: 'SVG assets', value: data.svgCount, hint: 'Stored design assets' },
             { label: 'PNG previews', value: data.pngCount, hint: 'Rendered design assets' },
-            { label: 'AI usage today', value: `$${data.usageTodayUsd.toFixed(4)}`, sub: `${data.usageRequests} requests`, hint: 'Recorded model usage' },
+            { label: 'AI usage today', value: data.usageTodayUsd == null ? '—' : `${data.usageTodayUsd.toFixed(4)}`, sub: `${data.usageRequests} requests`, hint: data.usageTodayUsd == null ? 'At least one request has no reported cost' : 'Recorded model usage' },
           ]}
         />
       </section>
