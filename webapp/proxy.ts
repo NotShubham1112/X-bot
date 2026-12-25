@@ -6,14 +6,19 @@ const REFRESH_COOKIE = 'content-studio-refresh'
 type AuthUser = { id: string; email?: string }
 
 async function readUser(url: string, anonKey: string, accessToken: string): Promise<AuthUser | null> {
-  const response = await fetch(`${url}/auth/v1/user`, {
+  let response: Response
+  try {
+    response = await fetch(`${url}/auth/v1/user`, {
     headers: {
       apikey: anonKey,
       Authorization: `Bearer ${accessToken}`,
     },
     cache: 'no-store',
     signal: AbortSignal.timeout(5000),
-  })
+    })
+  } catch {
+    return null
+  }
   if (!response.ok) return null
   return (await response.json()) as AuthUser
 }
@@ -71,7 +76,11 @@ export async function proxy(request: NextRequest) {
     return redirectToLogin(request, true)
   }
 
-  const response = NextResponse.next()
+  if (refreshed?.access_token && refreshed.refresh_token) {
+    request.cookies.set(ACCESS_COOKIE, refreshed.access_token)
+    request.cookies.set(REFRESH_COOKIE, refreshed.refresh_token)
+  }
+  const response = NextResponse.next({ request })
   if (refreshed?.access_token && refreshed.refresh_token) {
     const secure = request.nextUrl.protocol === 'https:'
     response.cookies.set(ACCESS_COOKIE, refreshed.access_token, {
