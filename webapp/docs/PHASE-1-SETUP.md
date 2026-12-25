@@ -64,16 +64,18 @@ The live database was checked after migration:
 - The version-save RPC is executable by `service_role`, not by `authenticated`.
 - The automatic RLS event-trigger function is not executable by `anon` or
   `authenticated`.
-- Supabase security, performance and health issue checks returned no findings
-  at warning severity after hardening.
+- Database RLS/function hardening checks were clean after the third migration.
+- The current Supabase Auth security check reports leaked-password protection
+  disabled; this is an account security setting and remains to be enabled in
+  Authentication → Security & Protection.
 
 The single owner account has been created and login was verified. The content, research,
 design and workflow tables are still empty until real generation and upload workflows run.
 
-## 5. Create the single workspace owner
+## 5. Single workspace owner
 
-Create the owner manually in Supabase → Authentication → Users and confirm the email.
-Set `CONTENT_STUDIO_OWNER_EMAIL` to that exact email in local and Vercel environments.
+The single owner account has been created and login has been verified. Keep
+`CONTENT_STUDIO_OWNER_EMAIL` set to that exact account in local and Vercel environments.
 Public sign-up should remain disabled. Use a strong password and enable MFA when available.
 
 The login page uses Supabase password authentication. The application proxy validates
