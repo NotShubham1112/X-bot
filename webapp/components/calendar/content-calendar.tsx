@@ -191,7 +191,7 @@ export function ContentCalendar({ posts, designs, svgs, runsByDate, today }: Cal
           <li className="inline-flex items-center gap-1.5">
             <span className="h-3 w-0.5 rounded border border-dashed border-muted-foreground/60" aria-hidden="true" /> Planned
           </li>
-          <li className="ml-auto">Solid rows are generated content · dashed rows are planned</li>
+          <li className="ml-auto">Dates show only records saved to Supabase</li>
         </ul>
       </div>
 
@@ -345,14 +345,16 @@ export function ContentCalendar({ posts, designs, svgs, runsByDate, today }: Cal
                 <DialogTitle>{openDate ? formatLongDate(openDate) : ''}</DialogTitle>
                 {openRun ? (
                   <StatusBadge status={openRun.status} />
+                ) : openPosts.length > 0 ? (
+                  <StatusBadge status="generated" label="Saved posts" />
                 ) : (
-                  <StatusBadge status="planned" label="Planned day" />
+                  <StatusBadge status="pending" label="No run record" />
                 )}
               </div>
               <DialogDescription>
                 {openPosts.length > 0
                   ? `${openPosts.filter((post) => post.status === 'planned').length > 0 ? `${openPosts.filter((post) => post.status !== 'planned').length} generated, ${openPosts.filter((post) => post.status === 'planned').length} planned` : 'Daily content package'}`
-                  : 'No content scheduled for this date.'}
+                  : 'No content records are saved for this date.'}
                 {openRun?.slack === 'delivered' ? ' · Delivered to Slack.' : ''}
               </DialogDescription>
             </DialogHeader>
@@ -360,8 +362,7 @@ export function ContentCalendar({ posts, designs, svgs, runsByDate, today }: Cal
           <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-5 py-4">
             {openPosts.length === 0 ? (
               <p className="py-6 text-center text-sm text-muted-foreground">
-                Nothing is scheduled for this date. Scheduled runs operate at 10:00 UTC on active
-                content days.
+                No content records are saved for this date.
               </p>
             ) : (
               openPosts.map((post) => {
