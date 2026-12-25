@@ -47,7 +47,7 @@ export async function getDashboardSnapshot() {
     verifiedResearchCount: research.filter((item) => item.verification === 'verified').length,
     svgCount: assets.filter((asset) => asset.asset_type === 'svg').length,
     pngCount: assets.filter((asset) => asset.asset_type === 'png').length,
-    usageTodayUsd: usage.filter((item) => localDate(timeZone) === localDate(timeZone) && new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(item.created_at)) === today).reduce((sum, item) => sum + Number(item.cost_usd || 0), 0),
+    usageTodayUsd: usage.filter((item) => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(item.created_at)) === today).reduce((sum, item) => sum + Number(item.cost_usd || 0), 0),
     usageRequests: usage.filter((item) => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(item.created_at)) === today).length,
     activity: events,
     latestDelivery: deliveries[0] ?? null,
