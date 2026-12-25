@@ -99,6 +99,16 @@ export function getKiloDefaultModel(): string {
   return process.env.KILO_DEFAULT_MODEL?.trim() || DEFAULT_MODEL
 }
 
+function safeProviderErrorDetail(value: unknown): string | null {
+  const raw = typeof value === 'string'
+    ? value
+    : value && typeof value === 'object' && 'message' in value && typeof value.message === 'string'
+      ? value.message
+      : null
+  if (!raw) return null
+  return raw.replace(/[\\r\\n\\t]+/g, ' ').replace(/\\s{2,}/g, ' ').trim().slice(0, 180) || null
+}
+
 function messageForFailure(status: number, code?: string): { code: string; message: string } {
   if (status === 401) return { code: 'unauthorized', message: 'Kilo rejected the API key. Check the KILO_API_KEY secret.' }
   if (status === 402 || code === 'usage_limit_exceeded') return { code: 'credits_required', message: 'The Kilo account has insufficient credits for this request.' }
