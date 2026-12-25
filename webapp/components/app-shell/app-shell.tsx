@@ -64,7 +64,13 @@ export function AppShell({
           userEmail={userEmail}
         />
         <main id="main" className="flex-1 px-4 py-6 md:px-9 md:py-9">
-          <div className="mx-auto w-full max-w-[1320px]">{children}</div>
+          <div className="mx-auto w-full max-w-[1320px]">
+            <div className="mb-5 rounded-xl border border-border/70 bg-card/70 px-4 py-3 text-[11.5px] leading-relaxed text-muted-foreground">
+              <span className="font-semibold text-foreground">Prototype data boundary. </span>
+              Supabase authentication, Content Library records and Brand Memory persistence are connected. Agent runs, research, analytics, integrations, scheduling and Slack delivery still contain demo data and are not operational.
+            </div>
+            {children}
+          </div>
         </main>
       </div>
 
