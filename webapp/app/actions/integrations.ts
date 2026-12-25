@@ -65,7 +65,7 @@ export async function testKiloGatewayAction(): Promise<KiloTestResult> {
     }
   } catch (error) {
     if (error instanceof KiloGatewayError) {
-      return { success: false, message: error.message }
+      const diagnostic = [error.status == null ? null : `HTTP ${error.status}`, error.code]\n        .filter(Boolean)\n        .join(' · ')\n      return {\n        success: false,\n        message: diagnostic ? `${error.message} (${diagnostic})` : error.message,\n      }
     }
     return {
       success: false,
