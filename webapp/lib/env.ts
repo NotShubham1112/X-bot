@@ -13,7 +13,8 @@ function readRequired(name: string): string {
 }
 
 export function getSupabasePublicEnvironment(): { url: string; anonKey: string } {
-  const { url, anonKey } = getSupabasePublicEnvironment()
+  const url = readRequired('NEXT_PUBLIC_SUPABASE_URL').replace(/\/$/, '')
+  const anonKey = readRequired('NEXT_PUBLIC_SUPABASE_ANON_KEY')
   let parsed: URL
   try {
     parsed = new URL(url)
