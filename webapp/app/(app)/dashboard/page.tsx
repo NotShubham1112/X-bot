@@ -38,7 +38,7 @@ export default async function DashboardPage() {
 
       <section aria-label="Today at a glance">
         <MetricStrip
-          columns={5}
+          columns={6}
           metrics={[
             { label: 'Posts today', value: data.posts.length, sub: '/ 5', hint: 'Saved in Supabase for today' },
             { label: 'Research sources', value: data.researchCount, hint: `${data.verifiedResearchCount} verified sources` },
