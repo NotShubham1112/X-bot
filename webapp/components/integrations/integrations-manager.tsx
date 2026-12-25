@@ -69,7 +69,7 @@ export function IntegrationsManager({ integrations, kiloConfigured }: { integrat
           ok: result.success,
           checkedAt: result.success ? result.checkedAt : undefined,
           message: result.success
-            ? `Kilo responded with ${result.model} in ${result.latencyMs} ms · ${result.inputTokens + result.outputTokens} tokens · ${result.costUsd == null ? 'cost not returned' : `${result.costUsd.toFixed(6)}`}. Usage record saved to Supabase.`
+            ? `Kilo responded with ${result.model} in ${result.latencyMs} ms · ${result.inputTokens + result.outputTokens} tokens · ${result.costUsd == null ? 'cost not returned' : `$${result.costUsd.toFixed(6)}`}. Usage record saved to Supabase.`
             : result.message,
         },
       }))
