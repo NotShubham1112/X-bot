@@ -76,6 +76,20 @@ export async function loginAction(
 
 export async function signOutAction(): Promise<void> {
   const store = await cookies()
+  const accessToken = store.get(ACCESS_COOKIE)?.value
+  if (accessToken) {
+    try {
+      const { url, anonKey } = getSupabasePublicEnvironment()
+      await fetch(`${url}/auth/v1/logout`, {
+        method: 'POST',
+        headers: { apikey: anonKey, Authorization: `Bearer ${accessToken}` },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(3000),
+      })
+    } catch {
+      // Local cookies are cleared even if the remote logout endpoint is unavailable.
+    }
+  }
   store.delete(ACCESS_COOKIE)
   store.delete(REFRESH_COOKIE)
   redirect('/login')
