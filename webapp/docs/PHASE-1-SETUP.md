@@ -60,3 +60,20 @@ the service-role repository is connected to user data.
 - Do not put service-role credentials in NEXT_PUBLIC_* variables.
 - Keep the Storage bucket private. Use signed URLs for browser previews/downloads.
 - Do not create a public policy for generated content or research data.
+
+
+## 6. Configure the single workspace owner
+
+Add this server-side environment variable locally and in Vercel:
+
+    CONTENT_STUDIO_OWNER_EMAIL=the-email-of-your-supabase-user
+
+The value must exactly match the email of the user you create in Supabase Authentication.
+The login action checks this allowlist, and the application proxy verifies the Supabase
+session before allowing access to workspace routes. Public sign-up is not implemented.
+Use a strong password and enable MFA on the Supabase account when available.
+
+The application stores access and refresh tokens in HttpOnly, Secure (production),
+SameSite=Lax cookies. Tokens are never written to localStorage or exposed to client
+JavaScript. The proxy refreshes expired access tokens and rejects any account other
+than the configured owner.
