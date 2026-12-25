@@ -1,7 +1,6 @@
 import 'server-only'
 
-import type { ResearchCategory, ResearchSource, VerificationStatus } from '@/lib/types'
-import { getPersistentContentPosts } from '@/lib/data/supabase-content'
+import type { Post, ResearchCategory, ResearchSource, VerificationStatus } from '@/lib/types'
 import { requireCurrentUser } from '@/lib/supabase/auth'
 import { supabaseAdminRequest } from '@/lib/supabase/admin'
 
@@ -82,7 +81,7 @@ function toResearchSource(
   }
 }
 
-export async function getPersistentResearchSources(): Promise<ResearchSource[]> {
+export async function getPersistentResearchSources(posts: Post[]): Promise<ResearchSource[]> {
   const user = await requireCurrentUser()
   const params = new URLSearchParams({
     select: 'id,topic,summary,url,domain,publication_date,discovered_at,category,verification,relevance,key_points',
@@ -90,12 +89,9 @@ export async function getPersistentResearchSources(): Promise<ResearchSource[]> 
     order: 'discovered_at.desc',
     limit: '500',
   })
-  const [rows, posts] = await Promise.all([
-    supabaseAdminRequest<ResearchItemRow[]>(
-      `/rest/v1/research_items?${params.toString()}`,
-    ),
-    getPersistentContentPosts(),
-  ])
+  const rows = await supabaseAdminRequest<ResearchItemRow[]>(
+    `/rest/v1/research_items?${params.toString()}`,
+  )
 
   return rows.map((row) => {
     const relatedPostIds = posts
