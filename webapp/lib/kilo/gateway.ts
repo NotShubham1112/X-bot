@@ -106,7 +106,7 @@ function safeProviderErrorDetail(value: unknown): string | null {
       ? value.message
       : null
   if (!raw) return null
-  return raw.replace(/[\\r\\n\\t]+/g, ' ').replace(/\\s{2,}/g, ' ').trim().slice(0, 180) || null
+  return raw.replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, 180) || null
 }
 
 function messageForFailure(status: number, code?: string): { code: string; message: string } {
