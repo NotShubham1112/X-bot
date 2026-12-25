@@ -22,7 +22,7 @@ export const integrations: Integration[] = [
     missingConfig: ['KILO_API_KEY'],
     docsUrl: 'https://kilo.ai/docs/gateway',
     usedBy: ['All 11 agents', 'Model Usage', 'Workflow Runs'],
-    notes: 'Inference requests use the fixed Kilo Gateway HTTPS endpoint. API keys stay server-side; test requests are short and their token usage is written to Supabase.',
+    notes: 'Inference requests use the fixed Kilo Gateway HTTPS endpoint. API keys stay server-side; the test sends one fixed prompt capped at 16 output tokens, may incur a small model charge, and writes returned usage to Supabase.',
   },
   {
     id: 'supabase',
