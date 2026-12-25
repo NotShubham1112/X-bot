@@ -2,46 +2,46 @@ import type { Metadata } from 'next'
 import { DesignGallery } from '@/components/designs/design-gallery'
 import { MetricStrip } from '@/components/shared/metric-strip'
 import { PageHeader } from '@/components/shared/page-header'
-import { countByType, designs } from '@/lib/data/designs'
-import { posts } from '@/lib/data/posts'
-import { loadDesignSvgs } from '@/lib/svg'
+import { getPersistentDesigns } from '@/lib/data/supabase-designs'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Design Library',
-  description: 'Browse every original SVG graphic, inspect it at full size and download SVG or PNG.',
+  description: 'Browse and inspect the SVG and PNG assets saved to your private workspace.',
 }
 
 export default async function DesignsPage() {
-  const svgs = await loadDesignSvgs(designs.map((design) => design.slug))
-  const postIndex = Object.fromEntries(posts.map((post) => [post.id, { id: post.id, title: post.title }]))
-  const byType = countByType()
-  const totalKb = designs.reduce((sum, design) => sum + design.svgSizeKb + design.pngSizeKb, 0)
-  const totalPngKb = designs.reduce((sum, design) => sum + design.pngSizeKb, 0)
+  const { designs, posts } = await getPersistentDesigns()
+  const classifiedTypes = new Set(designs.map((design) => design.type).filter((type) => type !== 'unknown'))
+  const svgSizes = designs.map((design) => design.svgSizeKb).filter((size) => size > 0)
+  const pngSizes = designs.map((design) => design.pngSizeKb).filter((size) => size > 0)
+  const averageSvgKb = svgSizes.length
+    ? svgSizes.reduce((sum, size) => sum + size, 0) / svgSizes.length
+    : null
+  const totalPngMb = pngSizes.length
+    ? pngSizes.reduce((sum, size) => sum + size, 0) / 1024
+    : null
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Workspace · Design archive"
         title="Design Library"
-        description="One original graphic per post — posters, infographics, architecture diagrams, data visualizations, tool spotlights and conceptual illustrations. Every asset ships as an SVG original and a 1800 px PNG preview."
+        description="SVG originals and PNG previews saved in your private asset storage. Only recorded files and metadata appear here."
       />
 
       <MetricStrip
         columns={4}
         metrics={[
-          { label: 'Designs', value: designs.length, sub: 'original SVGs', hint: 'No template reuse across posts' },
-          {
-            label: 'Layout families',
-            value: Object.values(byType).filter(Boolean).length,
-            sub: 'of 6',
-            hint: 'Editorial · infographic · architecture · data viz · spotlight · conceptual',
-          },
-          { label: 'Average SVG size', value: `${(designs.reduce((sum, d) => sum + d.svgSizeKb, 0) / designs.length).toFixed(1)} KB`, hint: 'Hand-tuned, no embedded fonts or rasters' },
-          { label: 'PNG previews', value: `${(totalPngKb / 1024).toFixed(1)} MB`, sub: `of ${(totalKb / 1024).toFixed(1)} MB`, hint: 'Rendered at 1800 px wide with sharp' },
+          { label: 'Saved designs', value: designs.length, hint: 'Grouped from persisted SVG and PNG asset records' },
+          { label: 'Classified families', value: classifiedTypes.size || '—', sub: 'of 6', hint: 'Based on recorded design metadata' },
+          { label: 'Average SVG size', value: averageSvgKb == null ? '—' : `${averageSvgKb.toFixed(1)} KB`, hint: 'Calculated from stored file sizes' },
+          { label: 'PNG storage', value: totalPngMb == null ? '—' : `${totalPngMb.toFixed(2)} MB`, hint: 'Total of recorded PNG file sizes' },
         ]}
       />
 
-      <DesignGallery designs={designs} svgs={svgs} posts={postIndex} />
+      <DesignGallery designs={designs} posts={posts} />
     </div>
   )
 }
