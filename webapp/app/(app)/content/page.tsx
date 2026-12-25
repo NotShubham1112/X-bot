@@ -43,15 +43,15 @@ export default async function ContentPage() {
       <MetricStrip
         columns={4}
         metrics={[
-          { label: 'Completed posts', value: posts.length, hint: 'Dec 21 – Dec 25 operating days' },
+          { label: 'Content records', value: posts.length, hint: isDemo ? 'Sample dataset · no saved posts' : 'Loaded from your database' },
           {
             label: 'Average quality',
             value: averageQuality(posts).toFixed(1),
             sub: '/ 10',
-            hint: 'Fact check, originality, voice, format',
+            hint: 'Stored quality scores across available posts',
           },
-          { label: 'Delivered to Slack', value: `${delivered} / ${posts.length}`, hint: 'Six delivered, one failed, five pending' },
-          { label: 'Needs attention', value: flagged, hint: 'Flagged claims waiting on a second source' },
+          { label: 'Slack delivery', value: `${delivered} / ${posts.length}`, hint: 'Delivery is not connected yet' },
+          { label: 'Needs attention', value: flagged, hint: 'Posts with a review status' },
         ]}
       />
 
