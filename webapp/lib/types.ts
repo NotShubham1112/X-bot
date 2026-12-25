@@ -70,7 +70,7 @@ export interface Design {
   id: string
   slug: string
   title: string
-  type: DesignType
+  type: DesignType | 'unknown'
   template: string
   aspectRatio: string
   width: number
