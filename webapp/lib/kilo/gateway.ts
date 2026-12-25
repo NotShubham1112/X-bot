@@ -171,7 +171,7 @@ export async function createKiloChatCompletion(input: {
   }
 
   const model = input.model?.trim() || getKiloDefaultModel()
-  if (!model || model.length > 200 || /[\\s\\u0000-\\u001f]/.test(model)) {
+  if (!model || model.length > 200 || /[\s\u0000-\u001f]/.test(model)) {
     throw new KiloGatewayError('The configured Kilo model ID is invalid.', 'invalid_model')
   }
   const temperature = input.temperature ?? 0.2
