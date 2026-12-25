@@ -39,28 +39,30 @@ when a worker is configured.
 
 ## 3. Database migrations applied
 
-The following migrations have been applied to the connected X-bot project, in order:
+The connected project's migration history records these applied migrations:
 
-    supabase/migrations/202612250001_initial_content_studio.sql
-    supabase/migrations/202612250002_atomic_content_versions.sql
-    supabase/migrations/20261225143650_tighten_rls_and_function_privileges.sql
-    supabase/migrations/20261225160651_create_private_content_assets_bucket.sql
-    supabase/migrations/20261225162403_model_usage_cost_nullable_gateway_request.sql
-    supabase/migrations/20261225170000_durable_agent_run_queue.sql
+- `20261225143627` — `initial_content_studio`
+- `20261225143634` — `atomic_content_versions`
+- `20261225143650` — `tighten_rls_and_function_privileges`
+- `20261225160651` — `create_private_content_assets_bucket`
+- `20261225162403` — `model_usage_cost_nullable_gateway_request`
+- `20261225164249` — `durable_agent_run_queue`
+- `20261225164355` — `harden_agent_run_queue_validation`
 
-They create the application tables, owner-scoped RLS policies, the atomic post-version
+The corresponding SQL source files are kept in `webapp/supabase/migrations/`.
+The schema includes the application tables, owner-scoped RLS policies, atomic post-version
 save function, private content assets bucket and persisted run/task lifecycle RPCs.
 The run queue migration adds run idempotency, sequential task ordering and expiring
-worker leases. Its four RPCs are executable only by `service_role`.
+worker leases. Its four invoker-security RPCs are executable only by `service_role`.
 
 ## 4. Verification completed
 
-The live database was checked after the initial migrations:
+The live database was checked after applying the run queue migrations:
 
 - 11 public application tables exist.
 - RLS is enabled on all 11 tables.
 - 12 owner-scoped RLS policies exist.
-- All initial five migrations are recorded in Supabase migration history.
+- All seven applied migrations are recorded in Supabase migration history.
 - The private `content-assets` bucket allows SVG/PNG only and has owner-folder policies.
 - `model_usage.cost_usd` is nullable when the gateway does not return a per-request cost; gateway request IDs have a per-owner unique index.
 - The version-save RPC is executable by `service_role`, not by `authenticated`.
