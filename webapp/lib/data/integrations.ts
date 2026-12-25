@@ -1,8 +1,8 @@
 import type { Integration } from '@/lib/types'
 
 /**
- * All integrations are intentionally unconnected. Nothing here reads or stores
- * credentials — requiredEnv lists the variable names the backend will need.
+ * Static integration metadata only. The Integrations page overlays live server-side
+ * configuration state; this module never reads or stores credential values.
  */
 export const integrations: Integration[] = [
   {
@@ -10,7 +10,7 @@ export const integrations: Integration[] = [
     name: 'Kilo AI Gateway',
     category: 'Model routing & billing',
     description:
-      'Routes every agent request to the configured model, attributes usage per agent and enforces daily and monthly budgets.',
+      'Routes server-side inference requests, records actual token and reported cost usage, and applies a hard per-request output-token ceiling.',
     status: 'unconfigured',
     lastCheckedAt: null,
     lastSuccessAt: null,
