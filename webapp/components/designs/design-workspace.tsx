@@ -31,7 +31,7 @@ export function DesignWorkspace({
   const [darkBackdrop, setDarkBackdrop] = useState(false)
   const previewUrl = format === 'svg' ? design.svgPath : design.pngPath
   const hasDimensions = design.width > 0 && design.height > 0
-  const assetStatus = design.svgPath && design.pngPath ? 'rendered' : design.svgPath ? 'svg_only' : 'pending'
+  const assetStatus = design.svgPath ? (design.pngPath ? 'rendered' : 'svg_only') : design.pngPath ? 'rendered' : 'pending'
   const assetLabel = design.svgPath && design.pngPath ? 'SVG + PNG' : design.svgPath ? 'SVG only' : design.pngPath ? 'PNG only' : 'No file attached'
 
   const meta: { label: string; value: string }[] = [
