@@ -115,11 +115,11 @@ function safeProviderErrorDetail(value: unknown): string | null {
   if (!raw) return null
 
   return raw
-    .replace(/Bearer\\s+[^\\s"']+/gi, 'Bearer [redacted]')
-    .replace(/\\bkilo_pat_[A-Za-z0-9._-]+\\b/gi, '[redacted token]')
-    .replace(/\\beyJ[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\b/g, '[redacted token]')
-    .replace(/[\\r\\n\\t\\u0000-\\u001f]+/g, ' ')
-    .replace(/\\s{2,}/g, ' ')
+    .replace(/Bearer\s+[^\s"']+/gi, 'Bearer [redacted]')
+    .replace(/\bkilo_pat_[A-Za-z0-9._-]+\b/gi, '[redacted token]')
+    .replace(/\beyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[redacted token]')
+    .replace(/[\r\n\t\u0000-\u001f]+/g, ' ')
+    .replace(/\s{2,}/g, ' ')
     .trim()
     .slice(0, 180) || null
 }
