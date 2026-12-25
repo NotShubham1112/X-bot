@@ -12,6 +12,7 @@ export type KiloTestResult =
       inputTokens: number
       outputTokens: number
       costUsd: number | null
+      checkedAt: string
     }
   | {
       success: false
@@ -58,6 +59,7 @@ export async function testKiloGatewayAction(): Promise<KiloTestResult> {
     return {
       success: true,
       model: completion.model,
+      checkedAt: new Date().toISOString(),
       latencyMs: completion.latencyMs,
       inputTokens: completion.inputTokens,
       outputTokens: completion.outputTokens,

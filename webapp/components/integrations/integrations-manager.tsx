@@ -39,7 +39,7 @@ const ICONS: Record<IntegrationKey, React.ComponentType<{ className?: string }>>
 type TestState =
   | { status: 'idle' }
   | { status: 'testing' }
-  | { status: 'done'; ok: boolean; message: string }
+  | { status: 'done'; ok: boolean; message: string; checkedAt?: string }
 
 export function IntegrationsManager({ integrations, kiloConfigured }: { integrations: Integration[]; kiloConfigured: boolean }) {
   const [tests, setTests] = useState<Record<string, TestState>>({})
@@ -67,6 +67,7 @@ export function IntegrationsManager({ integrations, kiloConfigured }: { integrat
         [integration.id]: {
           status: 'done',
           ok: result.success,
+          checkedAt: result.success ? result.checkedAt : undefined,
           message: result.success
             ? `Kilo responded with ${result.model} in ${result.latencyMs} ms · ${result.inputTokens + result.outputTokens} tokens · ${result.costUsd == null ? 'cost not returned' : `$${result.costUsd.toFixed(6)}`}. Usage record saved to Supabase.`
             : result.message,
@@ -94,6 +95,15 @@ export function IntegrationsManager({ integrations, kiloConfigured }: { integrat
           const missingRequired = integration.requiredEnv.filter(
             (item) => item.required && integration.missingConfig.includes(item.name),
           )
+          const localSuccessAt = test.status === 'done' && test.ok ? test.checkedAt : null
+          const lastSuccessAt = localSuccessAt ?? integration.lastSuccessAt
+          const latestTestFailed = integration.id === 'kilo' && test.status === 'done' && !test.ok
+          const connectionStatus =
+            integration.id === 'kilo' && latestTestFailed
+              ? 'partial'
+              : integration.id === 'kilo' && lastSuccessAt
+                ? 'configured'
+                : integration.status
           return (
             <li
               key={integration.id}
@@ -113,7 +123,7 @@ export function IntegrationsManager({ integrations, kiloConfigured }: { integrat
                       <h2 id={`integration-${integration.id}`} className="text-[15px] font-semibold tracking-tight">
                         {integration.name}
                       </h2>
-                      <StatusBadge status={integration.status} />
+                      <StatusBadge status={connectionStatus} label={latestTestFailed ? 'Test failed' : undefined} />
                     </div>
                     <p className="mt-0.5 font-mono text-[10.5px] tracking-wide text-muted-foreground uppercase">
                       {integration.category}
@@ -146,7 +156,7 @@ export function IntegrationsManager({ integrations, kiloConfigured }: { integrat
                 <dl className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 xl:grid-cols-4">
                   <div className="bg-card px-3 py-2.5">
                     <dt className="label-mono text-[9.5px]">Connection status</dt>
-                    <dd className="mt-1 text-[12.5px] font-medium">{integration.status === 'configured' ? 'Connected' : integration.status === 'partial' ? 'Credentials present · test pending' : 'Not connected'}</dd>
+                    <dd className="mt-1 text-[12.5px] font-medium">{connectionStatus === 'configured' ? 'Connected' : latestTestFailed ? 'Credentials present · latest test failed' : connectionStatus === 'partial' ? 'Credentials present · test pending' : 'Not connected'}</dd>
                   </div>
                   <div className="bg-card px-3 py-2.5">
                     <dt className="label-mono text-[9.5px]">Configuration</dt>
@@ -157,7 +167,7 @@ export function IntegrationsManager({ integrations, kiloConfigured }: { integrat
                   <div className="bg-card px-3 py-2.5">
                     <dt className="label-mono text-[9.5px]">Last successful connection</dt>
                     <dd className="mt-1 font-mono text-[11.5px] text-muted-foreground">
-                      {integration.lastSuccessAt ? formatDateTime(integration.lastSuccessAt) : 'Never'}
+                      {lastSuccessAt ? formatDateTime(lastSuccessAt) : 'Never'}
                     </dd>
                   </div>
                   <div className="bg-card px-3 py-2.5">
