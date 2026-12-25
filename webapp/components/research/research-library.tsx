@@ -104,7 +104,9 @@ export function ResearchLibrary({ sources, posts, initialSourceId }: ResearchLib
               </div>
               <p className="mt-3 text-sm font-medium">{sources.length === 0 ? 'No research sources saved yet' : 'No sources match this search'}</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                {sources.length === 0\n                  ? 'Research sources will appear here after a collection workflow saves them to your workspace.'\n                  : 'Try a broader query or a different research category.'}
+                {sources.length === 0
+                  ? 'Research sources will appear here after a collection workflow saves them to your workspace.'
+                  : 'Try a broader query or a different research category.'}
               </p>
               {sources.length > 0 ? (
                 <Button className="mt-4" variant="outline" size="sm" onClick={clearFilters}>
