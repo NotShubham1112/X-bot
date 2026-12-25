@@ -2,9 +2,7 @@ import type { Metadata } from 'next'
 import { ContentLibrary } from '@/components/content/content-library'
 import { MetricStrip } from '@/components/shared/metric-strip'
 import { PageHeader } from '@/components/shared/page-header'
-import { average, averageQuality } from '@/lib/data/index'
 import { getDesignById } from '@/lib/data/designs'
-import { posts as demoPosts } from '@/lib/data/posts'
 import { getPersistentContentPosts } from '@/lib/data/supabase-content'
 import { loadDesignSvgs } from '@/lib/svg'
 import type { Design } from '@/lib/types'
@@ -16,8 +14,7 @@ export const metadata: Metadata = {
 
 export default async function ContentPage() {
   const storedPosts = await getPersistentContentPosts()
-  const isDemo = storedPosts.length === 0
-  const posts = isDemo ? demoPosts : storedPosts
+  const posts = storedPosts
   const designs: Record<string, Design> = {}
   for (const post of posts) {
     const design = getDesignById(post.designId)
@@ -43,10 +40,10 @@ export default async function ContentPage() {
       <MetricStrip
         columns={4}
         metrics={[
-          { label: 'Content records', value: posts.length, hint: isDemo ? 'Sample dataset · no saved posts' : 'Loaded from your database' },
+          { label: 'Content records', value: posts.length, hint: 'Saved records in your private workspace' },
           {
             label: 'Average quality',
-            value: averageQuality(posts).toFixed(1),
+            value: posts.some((post) => post.qualityScore != null) ? (posts.reduce((sum, post) => sum + (post.qualityScore ?? 0), 0) / posts.filter((post) => post.qualityScore != null).length).toFixed(1) : '—',
             sub: '/ 10',
             hint: 'Stored quality scores across available posts',
           },
@@ -64,9 +61,7 @@ export default async function ContentPage() {
       />
 
       <p className="border-t pt-4 font-mono text-[11px] text-muted-foreground">
-        {isDemo
-          ? `${posts.length} demo posts · ${average(posts.map((post) => post.wordCount)).toFixed(0)} words on average · No saved posts yet.`
-          : `${posts.length} posts loaded from your private Supabase workspace.`}
+        {`${posts.length} posts loaded from your private Supabase workspace.`}
       </p>
     </div>
   )
