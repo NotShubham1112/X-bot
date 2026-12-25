@@ -57,7 +57,7 @@ begin
   if p_user_id is null then
     raise exception 'A user ID is required';
   end if;
-  if p_trigger not in ('manual', 'schedule', 'retry') then
+  if p_trigger is null or p_trigger not in ('manual', 'schedule', 'retry') then
     raise exception 'Invalid run trigger';
   end if;
   if p_idempotency_key is null
@@ -163,7 +163,7 @@ begin
   if p_worker_id is null or length(btrim(p_worker_id)) < 1 or length(p_worker_id) > 128 then
     raise exception 'A worker ID between 1 and 128 characters is required';
   end if;
-  if p_lease_seconds < 30 or p_lease_seconds > 3600 then
+  if p_lease_seconds is null or p_lease_seconds < 30 or p_lease_seconds > 3600 then
     raise exception 'Task lease must be between 30 and 3600 seconds';
   end if;
 
@@ -269,7 +269,7 @@ begin
   if p_task_id is null or p_claim_token is null then
     raise exception 'Task ID and claim token are required';
   end if;
-  if p_status not in ('completed', 'failed', 'skipped') then
+  if p_status is null or p_status not in ('completed', 'failed', 'skipped') then
     raise exception 'Task result must be completed, failed, or skipped';
   end if;
   if p_output is not null and (
