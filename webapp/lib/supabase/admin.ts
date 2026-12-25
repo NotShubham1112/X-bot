@@ -85,9 +85,12 @@ export async function createSignedStorageUrl(
   if (!result.signedURL) throw new Error('Supabase Storage did not return a signed URL')
 
   const { url } = getSupabaseEnvironment()
-  if (/^https?:\\/\\//i.test(result.signedURL)) return result.signedURL
+  if (result.signedURL.startsWith('https://') || result.signedURL.startsWith('http://')) {
+    return result.signedURL
+  }
   if (result.signedURL.startsWith('/storage/v1/')) return `${url}${result.signedURL}`
-  return `${url}/storage/v1/${result.signedURL.replace(/^\\//, '')}`
+  const relativePath = result.signedURL.startsWith('/') ? result.signedURL.slice(1) : result.signedURL
+  return `${url}/storage/v1/${relativePath}`
 }
 
 export async function uploadSupabaseAsset(
