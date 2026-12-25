@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" role="img" aria-label="Editorial poster: Context is a budget" font-family="Geist, ui-sans-serif, system-ui, sans-serif" style="font-family: var(--font-geist-sans), 'Geist', ui-sans-serif, system-ui, sans-serif">
+  <rect width="1080" height="1350" fill="#F5F3EE"/>
+  <rect x="64" y="64" width="952" height="1222" fill="none" stroke="#1B1C1E" stroke-width="1.5"/>
+  <text x="104" y="122" fill="#4B6B56" font-size="19" font-weight="500" letter-spacing="3.2">CONTENT STUDIO — POST 01</text>
+  <text x="976" y="122" text-anchor="end" fill="#6B6F75" font-size="19" font-weight="500" letter-spacing="3.2">EDITORIAL / 4:5</text>
+  <line x1="104" y1="148" x2="976" y2="148" stroke="#1B1C1E" stroke-width="1.5"/>
+
+  <text x="98" y="372" fill="#1B1C1E" font-size="178" font-weight="800" letter-spacing="-7">CONTEXT</text>
+  <text x="98" y="546" fill="#1B1C1E" font-size="178" font-weight="800" letter-spacing="-7">IS A</text>
+  <text x="98" y="720" fill="#1B1C1E" font-size="178" font-weight="800" letter-spacing="-7">BUDGET.</text>
+  <rect x="104" y="764" width="238" height="14" fill="#4B6B56"/>
+
+  <text x="104" y="842" fill="#43474C" font-size="30" font-weight="400">Every token you keep is a token you</text>
+  <text x="104" y="884" fill="#43474C" font-size="30" font-weight="400">cannot spend on thinking.</text>
+
+  <text x="104" y="988" fill="#6B6F75" font-size="17" font-weight="500" letter-spacing="2.6">ANATOMY OF A 200K WINDOW</text>
+  <g>
+    <rect x="104" y="1012" width="158" height="58" fill="#1B1C1E"/>
+    <rect x="266" y="1012" width="196" height="58" fill="#4B6B56"/>
+    <rect x="466" y="1012" width="304" height="58" fill="#9DB3A1"/>
+    <rect x="774" y="1012" width="202" height="58" fill="#D9B97F"/>
+  </g>
+  <text x="104" y="1100" fill="#43474C" font-size="19" font-weight="500">18% system</text>
+  <text x="266" y="1100" fill="#43474C" font-size="19" font-weight="500">22% tools</text>
+  <text x="466" y="1100" fill="#43474C" font-size="19" font-weight="500">35% retrieved</text>
+  <text x="774" y="1100" fill="#43474C" font-size="19" font-weight="500">25% output</text>
+
+  <line x1="104" y1="1192" x2="976" y2="1192" stroke="#1B1C1E" stroke-width="1.5"/>
+  <text x="104" y="1236" fill="#1B1C1E" font-size="19" font-weight="600">Agents that measure their context</text>
+  <text x="104" y="1264" fill="#1B1C1E" font-size="19" font-weight="600">outperform agents that just add more.</text>
+  <text x="976" y="1250" text-anchor="end" fill="#6B6F75" font-size="17" font-weight="500" letter-spacing="2">CONTENTSTUDIO.DEV</text>
+</svg>

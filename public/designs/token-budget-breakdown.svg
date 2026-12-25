@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080" role="img" aria-label="Infographic: where the context window goes" font-family="Geist, ui-sans-serif, system-ui, sans-serif" style="font-family: var(--font-geist-sans), 'Geist', ui-sans-serif, system-ui, sans-serif">
+  <rect width="1080" height="1080" fill="#F5F3EE"/>
+  <text x="64" y="94" fill="#4B6B56" font-size="17" font-weight="600" letter-spacing="2.8">INFOGRAPHIC — POST 03</text>
+  <text x="1016" y="94" text-anchor="end" fill="#6B6F75" font-size="15" font-weight="500" letter-spacing="2">1080 × 1080</text>
+  <text x="64" y="182" fill="#1B1C1E" font-size="70" font-weight="800" letter-spacing="-2.6">Where the window goes</text>
+  <text x="64" y="224" fill="#43474C" font-size="23">Same task. Same model. Two ways to spend 200,000 tokens.</text>
+  <line x1="64" y1="262" x2="1016" y2="262" stroke="#1B1C1E" stroke-width="1.5"/>
+
+  <!-- NAIVE -->
+  <text x="64" y="318" fill="#1B1C1E" font-size="21" font-weight="600">Naive session</text>
+  <text x="1016" y="318" text-anchor="end" fill="#6B6F75" font-size="16" font-family="Geist Mono, ui-monospace, monospace">182,400 / 200,000 used</text>
+  <g>
+    <rect x="64" y="338" width="196" height="74" fill="#1B1C1E"/>
+    <rect x="260" y="338" width="252" height="74" fill="#4B6B56"/>
+    <rect x="512" y="338" width="332" height="74" fill="#9DB3A1"/>
+    <rect x="844" y="338" width="150" height="74" fill="#D9B97F"/>
+    <rect x="994" y="338" width="22" height="74" fill="#E6E3DB"/>
+  </g>
+  <text x="64" y="446" fill="#43474C" font-size="17">System 18%</text>
+  <text x="260" y="446" fill="#43474C" font-size="17">Tools 23%</text>
+  <text x="512" y="446" fill="#43474C" font-size="17">Tool output 31%</text>
+  <text x="844" y="446" fill="#43474C" font-size="17">Reasoning 14%</text>
+
+  <!-- COMPACTED -->
+  <text x="64" y="546" fill="#1B1C1E" font-size="21" font-weight="600">Compacted session</text>
+  <text x="1016" y="546" text-anchor="end" fill="#4B6B56" font-size="16" font-weight="600" font-family="Geist Mono, ui-monospace, monospace">64,900 / 200,000 used</text>
+  <g>
+    <rect x="64" y="566" width="176" height="74" fill="#1B1C1E"/>
+    <rect x="240" y="566" width="150" height="74" fill="#4B6B56"/>
+    <rect x="390" y="566" width="104" height="74" fill="#9DB3A1"/>
+    <rect x="494" y="566" width="66" height="74" fill="#D9B97F"/>
+    <rect x="560" y="566" width="456" height="74" fill="none" stroke="#C9C6BE" stroke-dasharray="6 6"/>
+  </g>
+  <text x="608" y="610" fill="#6B6F75" font-size="17">135,100 tokens returned to the model's budget</text>
+  <text x="64" y="674" fill="#43474C" font-size="17">System 16%</text>
+  <text x="240" y="674" fill="#43474C" font-size="17">Tools 14%</text>
+  <text x="390" y="674" fill="#43474C" font-size="17">Summaries 10%</text>
+  <text x="494" y="674" fill="#43474C" font-size="17">Reasoning 6%</text>
+
+  <line x1="64" y1="734" x2="1016" y2="734" stroke="#DAD7CF"/>
+
+  <!-- takeaways grid -->
+  <g>
+    <text x="64" y="788" fill="#4B6B56" font-size="52" font-weight="700" letter-spacing="-1.5">64%</text>
+    <text x="64" y="820" fill="#43474C" font-size="17">window recovered by</text>
+    <text x="64" y="844" fill="#43474C" font-size="17">summarising tool output</text>
+
+    <text x="392" y="788" fill="#1B1C1E" font-size="52" font-weight="700" letter-spacing="-1.5">3.1×</text>
+    <text x="392" y="820" fill="#43474C" font-size="17">more turns before a</text>
+    <text x="392" y="844" fill="#43474C" font-size="17">context reset is needed</text>
+
+    <text x="720" y="788" fill="#1B1C1E" font-size="52" font-weight="700" letter-spacing="-1.5">0</text>
+    <text x="720" y="820" fill="#43474C" font-size="17">loss in eval accuracy</text>
+    <text x="720" y="844" fill="#43474C" font-size="17">after compaction (n=240)</text>
+  </g>
+
+  <rect x="64" y="920" width="952" height="96" fill="#1B1C1E"/>
+  <text x="92" y="964" fill="#F5F3EE" font-size="21" font-weight="600">Rule of thumb: trim at the edge of the window, not at the end of the task.</text>
+  <text x="92" y="996" fill="#9DB3A1" font-size="15" font-family="Geist Mono, ui-monospace, monospace">Measured on a 14-tool research agent · 5-run median · sample data</text>
+</svg>

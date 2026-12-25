@@ -1,0 +1,88 @@
+{
+  "version": 2,
+  "timezone": "Asia/Kolkata",
+  "handle": "notshubhamdev",
+  "paused": false,
+  "paused_at": null,
+  "paused_reason": null,
+  "consent": {
+    "granted": false,
+    "granted_at": null,
+    "granted_by": null,
+    "revoked_at": "2026-12-25T08:37:34.626Z",
+    "scope": [
+      "read the existing logged-in X account through browser-use/browser-harness only (no API/OAuth)",
+      "store research, drafts, opportunities, people, learnings, metrics and audit logs locally",
+      "publish original posts/threads and replies only after the editor pass and the required human approval",
+      "autopublish original posts/threads only after the operator explicitly enables it; replies always need human approval",
+      "run scheduled OpenCode agent phases with bounded time and budget; no likes/follows/reposts/DMs/profile edits"
+    ]
+  },
+  "autopublish": false,
+  "autopublish_enabled_at": null,
+  "limits": {
+    "max_original_per_day": 1,
+    "max_threads_per_day": 1,
+    "max_original_drafts_per_day": 2,
+    "max_replies_published_per_day": 10,
+    "max_reply_drafts_per_day": 10,
+    "max_x_writes_per_day": 25,
+    "max_x_reads_per_day": 400,
+    "max_agent_runs_per_day": 14,
+    "opencode_timeout_minutes": 20,
+    "phase_timeout_minutes": {
+      "monitor": 22,
+      "research": 45,
+      "content": 50,
+      "engage": 75,
+      "publish": 25,
+      "review": 25
+    }
+  },
+  "schedule": {
+    "timezone": "Asia/Kolkata",
+    "publish_due_times": [
+      "13:00"
+    ],
+    "repetition_minutes": 15,
+    "first_run_date": null,
+    "phases": [
+      {
+        "phase": "monitor",
+        "at": "09:00",
+        "minutes": 30,
+        "task": "XGrowth-Monitor"
+      },
+      {
+        "phase": "research",
+        "at": "09:30",
+        "minutes": 60,
+        "task": "XGrowth-Research"
+      },
+      {
+        "phase": "content",
+        "at": "10:30",
+        "minutes": 60,
+        "task": "XGrowth-Content"
+      },
+      {
+        "phase": "engage",
+        "at": "11:30",
+        "minutes": 90,
+        "task": "XGrowth-Engage"
+      },
+      {
+        "phase": "publish",
+        "at": "13:00",
+        "minutes": 30,
+        "task": "XGrowth-Publish"
+      },
+      {
+        "phase": "review",
+        "at": "13:30",
+        "minutes": 30,
+        "task": "XGrowth-Review"
+      }
+    ]
+  }
+}

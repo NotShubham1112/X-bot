@@ -1,0 +1,278 @@
+import type { ResearchSource } from '@/lib/types'
+
+export const researchSources: ResearchSource[] = [
+  {
+    id: 'src-01',
+    topic: 'Context engineering for long-running agents',
+    summary:
+      'Argues that agent reliability depends less on raw window size and more on what stays in the window: small, structured, high-signal token budgets that are re-derived at each step rather than accumulated.',
+    url: 'https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents',
+    domain: 'anthropic.com',
+    publicationDate: '2026-11-18',
+    discoveredDate: '2026-12-25',
+    category: 'AI agents',
+    verification: 'verified',
+    relevance: 96,
+    relatedPostIds: ['post-1225-01', 'post-1224-06'],
+    keyPoints: [
+      'Context is treated as a finite budget with explicit allocation per step.',
+      'Compaction should preserve decisions, identifiers and open questions.',
+      'Tool output is the fastest-growing slice of most agent transcripts.',
+    ],
+  },
+  {
+    id: 'src-02',
+    topic: 'Model Context Protocol specification, revision 2026-06',
+    summary:
+      'The protocol spec describing client/server roles, JSON-RPC message shapes, tool discovery via tools/list and invocation via tools/call, plus transport options.',
+    url: 'https://modelcontextprotocol.io/specification',
+    domain: 'modelcontextprotocol.io',
+    publicationDate: '2026-06-09',
+    discoveredDate: '2026-12-25',
+    category: 'MCP',
+    verification: 'verified',
+    relevance: 98,
+    relatedPostIds: ['post-1225-02', 'post-1224-07'],
+    keyPoints: [
+      'Host, client and server are three distinct capability boundaries.',
+      'Tools are declared with JSON Schema and discovered at runtime.',
+      'stdio and streamable HTTP are both first-class transports.',
+    ],
+  },
+  {
+    id: 'src-03',
+    topic: 'How tool definitions shape tool selection',
+    summary:
+      'Empirical study of 1,200 tool definitions: name clarity, parameter descriptions and strict enums each reduce wrong-tool calls, with parameter naming the strongest single factor.',
+    url: 'https://arxiv.org/abs/2609.04127',
+    domain: 'arxiv.org',
+    publicationDate: '2026-09-08',
+    discoveredDate: '2026-12-24',
+    category: 'Research papers',
+    verification: 'verified',
+    relevance: 89,
+    relatedPostIds: ['post-1224-07', 'post-1225-02'],
+    keyPoints: [
+      'Ambiguous parameter names caused 41% of mis-selected calls in the sample.',
+      'Strict enums lowered hallucinated arguments by 2.3×.',
+      'Fewer, narrower tools outperformed broad multi-purpose tools.',
+    ],
+  },
+  {
+    id: 'src-04',
+    topic: 'Context rot: input length versus recall accuracy',
+    summary:
+      'Benchmarks recall on needle tasks across input lengths from 8K to 200K tokens, showing a monotonic accuracy decline even on models advertising 200K windows.',
+    url: 'https://research.trychroma.com/context-rot',
+    domain: 'research.trychroma.com',
+    publicationDate: '2026-07-22',
+    discoveredDate: '2026-12-25',
+    category: 'Research papers',
+    verification: 'verified',
+    relevance: 92,
+    relatedPostIds: ['post-1225-03', 'post-1225-01'],
+    keyPoints: [
+      'Recall degrades measurably past ~40% window utilisation.',
+      'Structured retrieval in the middle of the window beat raw stuffing.',
+      'Long-context benchmarks overstate production accuracy.',
+    ],
+  },
+  {
+    id: 'src-05',
+    topic: 'Latency budgets for tool-using agents',
+    summary:
+      'A practitioner breakdown of where wall-clock time goes in coding agents, finding a small number of heavy tools dominate p50 latency and shape perceived responsiveness.',
+    url: 'https://github.com/anthropic-experimental/agent-traces',
+    domain: 'github.com',
+    publicationDate: '2026-10-03',
+    discoveredDate: '2026-12-25',
+    category: 'Developer tools',
+    verification: 'unverified',
+    relevance: 84,
+    relatedPostIds: ['post-1225-04'],
+    keyPoints: [
+      'Test execution accounts for roughly 38% of median wall-clock time.',
+      'Streaming intermediate tool output improves perceived speed.',
+      'Parallelising read-only tools cut p50 by 19%.',
+    ],
+  },
+  {
+    id: 'src-06',
+    topic: 'Evaluating LLM systems in continuous integration',
+    summary:
+      'Shows how teams treat prompt changes as code changes: versioned eval suites, trace replays as regression tests, and merge gates driven by grader pass rates.',
+    url: 'https://vercel.com/blog/evals-in-ci',
+    domain: 'vercel.com',
+    publicationDate: '2026-08-14',
+    discoveredDate: '2026-12-25',
+    category: 'Developer tools',
+    verification: 'verified',
+    relevance: 90,
+    relatedPostIds: ['post-1225-05', 'post-1224-09'],
+    keyPoints: [
+      'Eval gates should run on every prompt or model change.',
+      'Trace replays catch regressions cheaper than new test cases.',
+      'Report both accuracy delta and cost delta per change.',
+    ],
+  },
+  {
+    id: 'src-07',
+    topic: 'Durable execution for multi-step agent workflows',
+    summary:
+      'Documents workflow patterns for agent pipelines that survive restarts: deterministic steps, retryable stages, and resumable state between external calls.',
+    url: 'https://useworkflow.dev/docs/patterns',
+    domain: 'useworkflow.dev',
+    publicationDate: '2026-10-21',
+    discoveredDate: '2026-12-23',
+    category: 'Infrastructure',
+    verification: 'verified',
+    relevance: 87,
+    relatedPostIds: ['post-1221-12'],
+    keyPoints: [
+      'Each stage should be replayable without repeating side effects.',
+      'Failures should be scoped to a single task, not the whole run.',
+      'Delivery steps need idempotency keys.',
+    ],
+  },
+  {
+    id: 'src-08',
+    topic: 'RAG evaluation: faithfulness, recall and reranking',
+    summary:
+      'A field guide to measuring retrieval pipelines, arguing that most RAG failures originate before generation and should be diagnosed at the retrieval boundary.',
+    url: 'https://arxiv.org/abs/2605.11209',
+    domain: 'arxiv.org',
+    publicationDate: '2026-05-19',
+    discoveredDate: '2026-12-24',
+    category: 'Research papers',
+    verification: 'verified',
+    relevance: 88,
+    relatedPostIds: ['post-1224-08'],
+    keyPoints: [
+      'Measure recall@k before tuning generators.',
+      'Rerankers recover the largest gains on long-tail queries.',
+      'Groundedness checks should cite span identifiers.',
+    ],
+  },
+  {
+    id: 'src-09',
+    topic: 'Sandboxing untrusted code generated by models',
+    summary:
+      'Security guidance for executing model-generated code: network isolation, read-only filesystems, resource caps and hard timeouts as the minimum viable sandbox.',
+    url: 'https://genai.owasp.org/resource/agent-security-guidance',
+    domain: 'genai.owasp.org',
+    publicationDate: '2026-09-29',
+    discoveredDate: '2026-12-22',
+    category: 'Infrastructure',
+    verification: 'verified',
+    relevance: 91,
+    relatedPostIds: ['post-1222-11'],
+    keyPoints: [
+      'Deny network egress by default for generated code.',
+      'Cap CPU, memory and wall-clock time per execution.',
+      'Treat every sandbox as disposable and replay inputs for debugging.',
+    ],
+  },
+  {
+    id: 'src-10',
+    topic: 'Model routing and cost per resolved task',
+    summary:
+      'Reports that routing easy requests to a smaller model before escalation cuts median cost per resolved task by more than half while holding resolution rate flat.',
+    url: 'https://arxiv.org/abs/2610.00834',
+    domain: 'arxiv.org',
+    publicationDate: '2026-10-02',
+    discoveredDate: '2026-12-23',
+    category: 'LLMs',
+    verification: 'verified',
+    relevance: 85,
+    relatedPostIds: ['post-1223-10'],
+    keyPoints: [
+      'Escalate on confidence or tool failure, not on task length.',
+      'Cost per resolved task is the meaningful unit, not cost per token.',
+      'Routing reduced spend 72% across the reported 8-week window.',
+    ],
+  },
+  {
+    id: 'src-11',
+    topic: 'Open-source coding agent benchmark, December 2026',
+    summary:
+      'Community leaderboard running open-weight coding agents against repository-level issues with reproducible container traces.',
+    url: 'https://swebench.com/agents',
+    domain: 'swebench.com',
+    publicationDate: '2026-12-12',
+    discoveredDate: '2026-12-23',
+    category: 'Open source',
+    verification: 'unverified',
+    relevance: 79,
+    relatedPostIds: ['post-1223-10'],
+    keyPoints: [
+      'Open-weight models narrowed the gap on small repositories.',
+      'Tool reliability still separates top agents more than raw scores.',
+      'Variance across reruns remains high on long tasks.',
+    ],
+  },
+  {
+    id: 'src-12',
+    topic: 'Kilo AI Gateway: routing, budgets and observability',
+    summary:
+      'Gateway documentation covering model routing policies, per-key budget limits and request-level usage attribution by agent.',
+    url: 'https://kilo.ai/docs/gateway',
+    domain: 'kilo.ai',
+    publicationDate: '2026-11-05',
+    discoveredDate: '2026-12-25',
+    category: 'LLMs',
+    verification: 'verified',
+    relevance: 83,
+    relatedPostIds: ['post-1225-04', 'post-1223-10'],
+    keyPoints: [
+      'Budgets can be scoped per agent and per environment.',
+      'Usage attribution flows through request metadata.',
+      'Fallback models are configured per route, not per request.',
+    ],
+  },
+  {
+    id: 'src-13',
+    topic: 'Mapping agents and LLM pipelines at scale',
+    summary:
+      'A design paper on multi-agent research workflows, comparing single-agent loops with fan-out/fan-in fleets on cost, latency and citation coverage.',
+    url: 'https://arxiv.org/abs/2611.09140',
+    domain: 'arxiv.org',
+    publicationDate: '2026-11-11',
+    discoveredDate: '2026-12-21',
+    category: 'AI agents',
+    verification: 'verified',
+    relevance: 90,
+    relatedPostIds: ['post-1221-12'],
+    keyPoints: [
+      'Fan-out improves coverage at 3-4× the token cost.',
+      'Orchestrator-side merge is where most quality is won or lost.',
+      'Workers should never read each other’s intermediate output.',
+    ],
+  },
+  {
+    id: 'src-14',
+    topic: 'vLLM continuous batching and KV cache pressure',
+    summary:
+      'Engineering notes on batching policy and KV cache accounting in self-hosted inference, including how long prompts starve short requests.',
+    url: 'https://blog.vllm.ai/2026/continuous-batching-revisited',
+    domain: 'blog.vllm.ai',
+    publicationDate: '2026-08-30',
+    discoveredDate: '2026-12-20',
+    category: 'Open source',
+    verification: 'verified',
+    relevance: 74,
+    relatedPostIds: ['post-1221-12'],
+    keyPoints: [
+      'Prompt length distribution matters more than average length.',
+      'Chunked prefill smooths tail latency for short requests.',
+      'KV cache utilisation is the real capacity limit.',
+    ],
+  },
+]
+
+export function getSourceById(id: string): ResearchSource | undefined {
+  return researchSources.find((s) => s.id === id)
+}
+
+export function getSourcesForPost(postId: string): ResearchSource[] {
+  return researchSources.filter((s) => s.relatedPostIds.includes(postId))
+}

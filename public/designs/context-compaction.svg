@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Conceptual illustration: context compaction before and after" font-family="Geist, ui-sans-serif, system-ui, sans-serif" style="font-family: var(--font-geist-sans), 'Geist', ui-sans-serif, system-ui, sans-serif">
+  <rect width="1200" height="675" fill="#F5F3EE"/>
+  <text x="56" y="74" fill="#4B6B56" font-size="15" font-weight="500" letter-spacing="2.6">CONCEPTUAL — POST 06</text>
+  <text x="56" y="128" fill="#1B1C1E" font-size="44" font-weight="700" letter-spacing="-1.4">Compaction is lossy. Choose what you lose.</text>
+  <text x="56" y="166" fill="#43474C" font-size="19">A long research session, before and after the transcript is folded into notes.</text>
+
+  <!-- before -->
+  <text x="56" y="246" fill="#6B6F75" font-size="14" font-weight="600" letter-spacing="2.2">BEFORE — 182K TOKENS</text>
+  <g>
+    <rect x="56" y="266" width="74" height="226" fill="#1B1C1E"/>
+    <rect x="140" y="266" width="74" height="226" fill="#4B6B56"/>
+    <rect x="224" y="266" width="74" height="226" fill="#9DB3A1"/>
+    <rect x="308" y="266" width="74" height="226" fill="#C9C6BE"/>
+    <rect x="392" y="266" width="74" height="226" fill="#D9B97F"/>
+    <rect x="476" y="266" width="74" height="226" fill="#C9C6BE"/>
+  </g>
+  <text x="56" y="524" fill="#6B6F75" font-size="13" font-family="Geist Mono, ui-monospace, monospace">raw captures · 6 batches</text>
+
+  <!-- arrow -->
+  <g stroke="#1B1C1E" stroke-width="2" fill="none">
+    <path d="M596 378 H664" marker-end="url(#ccx-ar)"/>
+  </g>
+  <defs>
+    <marker id="ccx-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#1B1C1E"/>
+    </marker>
+  </defs>
+  <text x="600" y="354" fill="#4B6B56" font-size="14" font-weight="600" letter-spacing="1.6">SUMMARISE</text>
+  <text x="600" y="404" fill="#6B6F75" font-size="13" font-family="Geist Mono, ui-monospace, monospace">decisions + citations</text>
+
+  <!-- after -->
+  <text x="720" y="246" fill="#6B6F75" font-size="14" font-weight="600" letter-spacing="2.2">AFTER — 61K TOKENS</text>
+  <g>
+    <rect x="720" y="266" width="56" height="226" fill="#1B1C1E"/>
+    <rect x="786" y="266" width="56" height="226" fill="#4B6B56"/>
+    <rect x="852" y="266" width="56" height="226" fill="#9DB3A1"/>
+    <rect x="918" y="266" width="56" height="226" fill="#D9B97F"/>
+    <rect x="984" y="266" width="56" height="226" fill="none" stroke="#C9C6BE" stroke-dasharray="6 6"/>
+    <rect x="1050" y="266" width="56" height="226" fill="none" stroke="#C9C6BE" stroke-dasharray="6 6"/>
+  </g>
+  <text x="720" y="524" fill="#6B6F75" font-size="13" font-family="Geist Mono, ui-monospace, monospace">notes · 1 checkpoint</text>
+
+  <line x1="56" y1="574" x2="1144" y2="574" stroke="#DAD7CF"/>
+  <text x="56" y="612" fill="#43474C" font-size="17">Keep: decisions, open questions, file paths, exact identifiers.</text>
+  <text x="1144" y="612" text-anchor="end" fill="#43474C" font-size="17">Drop: restated tool output, apologies, full page dumps.</text>
+  <text x="56" y="646" fill="#6B6F75" font-size="13" font-family="Geist Mono, ui-monospace, monospace">Compaction policy v3 · triggers at 78% of window · sample data</text>
+</svg>

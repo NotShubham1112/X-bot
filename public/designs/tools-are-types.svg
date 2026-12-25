@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" role="img" aria-label="Editorial poster: Tools are types" font-family="Geist, ui-sans-serif, system-ui, sans-serif" style="font-family: var(--font-geist-sans), 'Geist', ui-sans-serif, system-ui, sans-serif">
+  <rect width="1080" height="1350" fill="#1B1C1E"/>
+  <text x="72" y="112" fill="#9DB3A1" font-size="18" font-weight="500" letter-spacing="3">CONTENT STUDIO — POST 07</text>
+  <text x="1008" y="112" text-anchor="end" fill="#6E747D" font-size="18" font-weight="500" letter-spacing="3">EDITORIAL / 4:5</text>
+  <line x1="72" y1="140" x2="1008" y2="140" stroke="#3A3D42" stroke-width="1.5"/>
+
+  <text x="66" y="372" fill="#F5F3EE" font-size="186" font-weight="800" letter-spacing="-8">TOOLS</text>
+  <text x="66" y="552" fill="#F5F3EE" font-size="186" font-weight="800" letter-spacing="-8">ARE</text>
+  <text x="66" y="732" fill="#9DB3A1" font-size="186" font-weight="800" letter-spacing="-8">TYPES.</text>
+
+  <text x="72" y="806" fill="#B9BDB8" font-size="29">A tool the model cannot reason about</text>
+  <text x="72" y="846" fill="#B9BDB8" font-size="29">is a function it will call wrong.</text>
+
+  <rect x="72" y="906" width="936" height="286" fill="#24262A" stroke="#3A3D42"/>
+  <text x="100" y="952" fill="#6E747D" font-size="16" font-family="Geist Mono, ui-monospace, monospace">// narrow, named, verifiable</text>
+  <text x="100" y="1000" fill="#F5F3EE" font-size="26" font-family="Geist Mono, ui-monospace, monospace">tool <tspan fill="#9DB3A1">"search_docs"</tspan> {'{'}</text>
+  <text x="140" y="1046" fill="#D9B97F" font-size="24" font-family="Geist Mono, ui-monospace, monospace">query: <tspan fill="#F5F3EE">string</tspan> — required</text>
+  <text x="140" y="1090" fill="#D9B97F" font-size="24" font-family="Geist Mono, ui-monospace, monospace">scope: <tspan fill="#F5F3EE">"docs" | "api" | "rfcs"</tspan></text>
+  <text x="140" y="1134" fill="#D9B97F" font-size="24" font-family="Geist Mono, ui-monospace, monospace">limit: <tspan fill="#F5F3EE">1..10  (default 5)</tspan></text>
+  <text x="100" y="1176" fill="#F5F3EE" font-size="26" font-family="Geist Mono, ui-monospace, monospace">{'}'}</text>
+
+  <line x1="72" y1="1242" x2="1008" y2="1242" stroke="#3A3D42" stroke-width="1.5"/>
+  <text x="72" y="1288" fill="#F5F3EE" font-size="19" font-weight="600">Schema quality is prompt quality.</text>
+  <text x="1008" y="1288" text-anchor="end" fill="#6E747D" font-size="16" font-weight="500" letter-spacing="2">CONTENTSTUDIO.DEV</text>
+</svg>

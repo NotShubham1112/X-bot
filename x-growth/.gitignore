@@ -1,0 +1,19 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.secrets
+
+# Runtime state (SQLite, locks, inbox files, logs, scheduler XML)
+state/
+
+# Generated reports (regenerate with `node scripts/x.mjs report ...` / `audit`)
+reports/audit-*.md
+reports/audit-*.json
+reports/weekly-*.md
+reports/weekly-*.json
+reports/daily-*.md
+reports/daily-*.json
+
+# Test artifacts
+tests/.tmp/

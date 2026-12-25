@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Bar chart: p50 tool latency for an engineering agent" font-family="Geist, ui-sans-serif, system-ui, sans-serif" style="font-family: var(--font-geist-sans), 'Geist', ui-sans-serif, system-ui, sans-serif">
+  <rect width="1200" height="675" fill="#FFFFFF"/>
+  <text x="56" y="70" fill="#6B6F75" font-size="15" font-weight="500" letter-spacing="2.6">DATA VIZ — POST 04</text>
+  <text x="56" y="122" fill="#1B1C1E" font-size="42" font-weight="700" letter-spacing="-1.2">p50 latency by tool call, week 51</text>
+  <text x="56" y="156" fill="#43474C" font-size="18">Milliseconds to first byte from a 14-tool engineering agent across 4,812 traced calls.</text>
+
+  <!-- grid -->
+  <g stroke="#ECEAE4" stroke-width="1">
+    <line x1="352" y1="208" x2="352" y2="576"/>
+    <line x1="502" y1="208" x2="502" y2="576"/>
+    <line x1="652" y1="208" x2="652" y2="576"/>
+    <line x1="802" y1="208" x2="802" y2="576"/>
+    <line x1="952" y1="208" x2="952" y2="576"/>
+    <line x1="1102" y1="208" x2="1102" y2="576"/>
+  </g>
+  <g fill="#6B6F75" font-size="13" font-family="Geist Mono, ui-monospace, monospace" text-anchor="middle">
+    <text x="352" y="602">0</text>
+    <text x="502" y="602">250</text>
+    <text x="652" y="602">500</text>
+    <text x="802" y="602">750</text>
+    <text x="952" y="602">1,000</text>
+    <text x="1102" y="602">1,250 ms</text>
+  </g>
+
+  <!-- rows -->
+  <g font-size="19" fill="#1B1C1E">
+    <text x="56" y="250">search_docs</text>
+    <rect x="352" y="228" width="238" height="34" fill="#4B6B56"/>
+    <text x="604" y="251" fill="#43474C" font-size="16" font-family="Geist Mono, ui-monospace, monospace">396 ms</text>
+
+    <text x="56" y="308">get_issue</text>
+    <rect x="352" y="286" width="302" height="34" fill="#7D9684"/>
+
+    <text x="56" y="366">run_tests</text>
+    <rect x="352" y="344" width="721" height="34" fill="#1B1C1E"/>
+    <text x="1087" y="367" fill="#6B6F75" font-size="16" font-family="Geist Mono, ui-monospace, monospace">1,202 ms</text>
+
+    <text x="56" y="424">read_file</text>
+    <rect x="352" y="402" width="64" height="34" fill="#9DB3A1"/>
+
+    <text x="56" y="482">query_metrics</text>
+    <rect x="352" y="460" width="438" height="34" fill="#7D9684"/>
+
+    <text x="56" y="540">apply_patch</text>
+    <rect x="352" y="518" width="168" height="34" fill="#D9B97F"/>
+  </g>
+  <text x="604" y="309" fill="#43474C" font-size="16" font-family="Geist Mono, ui-monospace, monospace">503 ms</text>
+  <text x="436" y="425" fill="#43474C" font-size="16" font-family="Geist Mono, ui-monospace, monospace">107 ms</text>
+  <text x="804" y="483" fill="#43474C" font-size="16" font-family="Geist Mono, ui-monospace, monospace">730 ms</text>
+  <text x="534" y="541" fill="#43474C" font-size="16" font-family="Geist Mono, ui-monospace, monospace">281 ms</text>
+
+  <line x1="56" y1="632" x2="1144" y2="632" stroke="#DAD7CF"/>
+  <text x="56" y="658" fill="#6B6F75" font-size="14" font-family="Geist Mono, ui-monospace, monospace">run_tests accounts for 38% of wall-clock time in the median session.</text>
+  <rect x="1090" y="642" width="14" height="14" fill="#1B1C1E"/>
+  <text x="1112" y="656" fill="#6B6F75" font-size="13" font-family="Geist Mono, ui-monospace, monospace">tail latency</text>
+</svg>

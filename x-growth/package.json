@@ -1,0 +1,29 @@
+{
+  "name": "x-growth",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser-only, supervised multi-agent X growth system: OpenCode agents, browser-use/browser-harness, SQLite + markdown memory, human-approved publishing.",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "test": "node --test tests/",
+    "status": "node scripts/x.mjs status",
+    "audit": "node scripts/x.mjs audit",
+    "memory": "node scripts/x.mjs memory render",
+    "phase": "node scripts/x.mjs phase",
+    "schedule:status": "node scripts/x.mjs tasks status",
+    "schedule:install": "node scripts/x.mjs tasks install",
+    "schedule:remove": "node scripts/x.mjs tasks remove",
+    "tasks:status": "node scripts/x.mjs tasks status",
+    "tasks:install": "node scripts/x.mjs tasks install",
+    "tasks:remove": "node scripts/x.mjs tasks remove",
+    "doctor": "node scripts/x.mjs doctor",
+    "consent:grant": "node scripts/x.mjs consent grant --by \"Shubham Kambli\" --yes",
+    "consent:revoke": "node scripts/x.mjs consent revoke",
+    "stop": "node scripts/x.mjs stop",
+    "resume": "node scripts/x.mjs resume",
+    "autopublish:off": "node scripts/x.mjs autopublish off"
+  }
+}

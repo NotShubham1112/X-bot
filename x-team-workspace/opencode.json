@@ -1,0 +1,20 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "x-manager",
+  "permission": {
+    "playwright_*": "deny"
+  },
+  "mcp": {
+    "playwright": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@playwright/mcp@0.0.87",
+        "--extension",
+        "--caps=vision"
+      ],
+      "enabled": true
+    }
+  }
+}

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Conceptual diagram: fan-out and fan-in agent fleet orchestration" font-family="Geist, ui-sans-serif, system-ui, sans-serif" style="font-family: var(--font-geist-sans), 'Geist', ui-sans-serif, system-ui, sans-serif">
+  <rect width="1200" height="675" fill="#FFFFFF"/>
+  <text x="56" y="74" fill="#4B6B56" font-size="15" font-weight="500" letter-spacing="2.6">CONCEPTUAL — POST 12</text>
+  <text x="56" y="128" fill="#1B1C1E" font-size="44" font-weight="700" letter-spacing="-1.4">Fan out to search. Fan in to decide.</text>
+  <text x="56" y="166" fill="#43474C" font-size="19">Eight workers, one verified answer. The orchestrator owns the merge.</text>
+
+  <!-- orchestrator -->
+  <rect x="56" y="288" width="196" height="112" fill="#1B1C1E"/>
+  <text x="80" y="334" fill="#F5F3EE" font-size="21" font-weight="600">Orchestrator</text>
+  <text x="80" y="366" fill="#9DB3A1" font-size="14" font-family="Geist Mono, ui-monospace, monospace">plan · assign · merge</text>
+
+  <!-- workers -->
+  <g>
+    <rect x="420" y="226" width="172" height="44" fill="#F5F3EE" stroke="#DAD7CF"/>
+    <rect x="420" y="282" width="172" height="44" fill="#F5F3EE" stroke="#DAD7CF"/>
+    <rect x="420" y="338" width="172" height="44" fill="#F5F3EE" stroke="#DAD7CF"/>
+    <rect x="420" y="394" width="172" height="44" fill="#F5F3EE" stroke="#DAD7CF"/>
+    <rect x="620" y="226" width="172" height="44" fill="#DDE5DD" stroke="#9DB3A1"/>
+    <rect x="620" y="282" width="172" height="44" fill="#DDE5DD" stroke="#9DB3A1"/>
+    <rect x="620" y="338" width="172" height="44" fill="#DDE5DD" stroke="#9DB3A1"/>
+    <rect x="620" y="394" width="172" height="44" fill="#DDE5DD" stroke="#9DB3A1"/>
+  </g>
+  <g font-size="14" font-family="Geist Mono, ui-monospace, monospace" fill="#43474C">
+    <text x="436" y="254">w1 · docs</text>
+    <text x="436" y="310">w2 · issues</text>
+    <text x="436" y="366">w3 · changelog</text>
+    <text x="436" y="422">w4 · benchmarks</text>
+    <text x="636" y="254">w5 · papers</text>
+    <text x="636" y="310">w6 · releases</text>
+    <text x="636" y="366">w7 · pricing</text>
+    <text x="636" y="422">w8 · community</text>
+  </g>
+
+  <!-- fan out / in lines -->
+  <g stroke="#1B1C1E" stroke-width="1.6" fill="none">
+    <path d="M252 318 C330 318 340 248 420 248"/>
+    <path d="M252 330 C330 330 340 304 420 304"/>
+    <path d="M252 344 C330 344 340 360 420 360"/>
+    <path d="M252 356 C330 356 340 416 420 416"/>
+    <path d="M252 318 C330 318 340 248 620 248" stroke="#4B6B56" stroke-dasharray="2 6"/>
+    <path d="M252 330 C330 330 340 304 620 304" stroke="#4B6B56" stroke-dasharray="2 6"/>
+    <path d="M252 344 C330 344 340 360 620 360" stroke="#4B6B56" stroke-dasharray="2 6"/>
+    <path d="M252 356 C330 356 340 416 620 416" stroke="#4B6B56" stroke-dasharray="2 6"/>
+    <path d="M792 248 C868 248 880 330 964 330"/>
+    <path d="M792 304 C868 304 880 336 964 336"/>
+    <path d="M792 360 C868 360 880 348 964 348"/>
+    <path d="M792 416 C868 416 880 356 964 356"/>
+  </g>
+
+  <!-- merge -->
+  <rect x="964" y="288" width="180" height="112" fill="#4B6B56"/>
+  <text x="988" y="330" fill="#F5F3EE" font-size="21" font-weight="600">Verified</text>
+  <text x="988" y="358" fill="#F5F3EE" font-size="21" font-weight="600">answer</text>
+  <text x="988" y="384" fill="#DDE5DD" font-size="13" font-family="Geist Mono, ui-monospace, monospace">citations ≥ 2</text>
+
+  <text x="294" y="492" fill="#4B6B56" font-size="14" font-weight="600" letter-spacing="1.8">FAN-OUT ×8</text>
+  <text x="880" y="492" text-anchor="end" fill="#4B6B56" font-size="14" font-weight="600" letter-spacing="1.8">FAN-IN ×1</text>
+
+  <line x1="56" y1="560" x2="1144" y2="560" stroke="#DAD7CF"/>
+  <text x="56" y="596" fill="#43474C" font-size="17">Workers never see each other&apos;s output. Only the orchestrator merges, and only cited claims survive.</text>
+  <text x="56" y="628" fill="#6B6F75" font-size="13" font-family="Geist Mono, ui-monospace, monospace">Pattern: map-reduce research · token cost 3.4× a single agent · p50 wall-clock 41s · sample data</text>
+</svg>

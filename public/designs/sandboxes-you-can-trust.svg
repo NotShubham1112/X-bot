@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080" role="img" aria-label="Tool spotlight: sandboxes you can trust" font-family="Geist, ui-sans-serif, system-ui, sans-serif" style="font-family: var(--font-geist-sans), 'Geist', ui-sans-serif, system-ui, sans-serif">
+  <rect width="1080" height="1080" fill="#F5F3EE"/>
+  <text x="64" y="94" fill="#4B6B56" font-size="17" font-weight="600" letter-spacing="2.8">TOOL SPOTLIGHT — POST 11</text>
+  <text x="1016" y="94" text-anchor="end" fill="#6B6F75" font-size="15" font-weight="500" letter-spacing="2">1080 × 1080</text>
+
+  <text x="62" y="212" fill="#1B1C1E" font-size="104" font-weight="800" letter-spacing="-4">SANDBOXES</text>
+  <text x="62" y="326" fill="#1B1C1E" font-size="104" font-weight="800" letter-spacing="-4">YOU CAN</text>
+  <text x="62" y="440" fill="#4B6B56" font-size="104" font-weight="800" letter-spacing="-4">TRUST.</text>
+  <text x="64" y="500" fill="#43474C" font-size="23">Four settings turn "run this code" into a bounded operation.</text>
+
+  <!-- sandbox frame -->
+  <rect x="64" y="552" width="952" height="336" fill="#FFFFFF" stroke="#1B1C1E" stroke-width="1.5"/>
+  <rect x="64" y="552" width="952" height="52" fill="#1B1C1E"/>
+  <circle cx="96" cy="578" r="6" fill="#D9B97F"/>
+  <circle cx="120" cy="578" r="6" fill="#9DB3A1"/>
+  <circle cx="144" cy="578" r="6" fill="#6E747D"/>
+  <text x="984" y="584" text-anchor="end" fill="#B9BDB8" font-size="15" font-family="Geist Mono, ui-monospace, monospace">executor · sandbox-7f3a</text>
+
+  <!-- chips -->
+  <g>
+    <rect x="96" y="640" width="424" height="100" fill="#F5F3EE" stroke="#DAD7CF"/>
+    <text x="120" y="682" fill="#6B6F75" font-size="14" font-weight="600" letter-spacing="2">NETWORK</text>
+    <text x="120" y="720" fill="#1B1C1E" font-size="26" font-weight="600">none</text>
+    <rect x="576" y="640" width="408" height="100" fill="#F5F3EE" stroke="#DAD7CF"/>
+    <text x="600" y="682" fill="#6B6F75" font-size="14" font-weight="600" letter-spacing="2">FILESYSTEM</text>
+    <text x="600" y="720" fill="#1B1C1E" font-size="26" font-weight="600">read-only root, /work rw</text>
+    <rect x="96" y="756" width="424" height="100" fill="#F5F3EE" stroke="#DAD7CF"/>
+    <text x="120" y="798" fill="#6B6F75" font-size="14" font-weight="600" letter-spacing="2">CPU / MEMORY</text>
+    <text x="120" y="836" fill="#1B1C1E" font-size="26" font-weight="600">2 vCPU · 4 GB</text>
+    <rect x="576" y="756" width="408" height="100" fill="#DDE5DD" stroke="#9DB3A1"/>
+    <text x="600" y="798" fill="#2F4638" font-size="14" font-weight="600" letter-spacing="2">TTL</text>
+    <text x="600" y="836" fill="#1B1C1E" font-size="26" font-weight="600">60 seconds, hard kill</text>
+  </g>
+
+  <line x1="64" y1="952" x2="1016" y2="952" stroke="#DAD7CF"/>
+  <text x="64" y="998" fill="#43474C" font-size="19">A sandbox without a budget is just remote code execution.</text>
+  <text x="1016" y="998" text-anchor="end" fill="#6B6F75" font-size="16" font-family="Geist Mono, ui-monospace, monospace">4 knobs · 0 trust</text>
+</svg>
