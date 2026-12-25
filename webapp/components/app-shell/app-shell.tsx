@@ -54,7 +54,7 @@ export function AppShell({
         <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)} userEmail={userEmail} />
       </aside>
 
-      <MobileNavDrawer open={mobileNavOpen} onOpenChange={setMobileNavOpen} />
+      <MobileNavDrawer open={mobileNavOpen} onOpenChange={setMobileNavOpen} userEmail={userEmail} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar
