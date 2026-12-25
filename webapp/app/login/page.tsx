@@ -1,16 +1,22 @@
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 import { LoginForm } from '@/components/auth/login-form'
+import { getCurrentUser } from '@/lib/supabase/auth'
 
 export const metadata: Metadata = {
   title: 'Sign in',
   description: 'Private Content Studio workspace sign-in.',
 }
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const user = await getCurrentUser()
+  const ownerEmail = process.env.CONTENT_STUDIO_OWNER_EMAIL?.trim().toLowerCase()
+  if (user?.email && ownerEmail && user.email.toLowerCase() === ownerEmail) redirect('/dashboard')
   const ownerConfigured = Boolean(process.env.CONTENT_STUDIO_OWNER_EMAIL?.trim())
   const supabaseConfigured = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim(),
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() &&
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim(),
   )
 
   return (
@@ -38,7 +44,7 @@ export default function LoginPage() {
 
           {!supabaseConfigured || !ownerConfigured ? (
             <p className="mt-5 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2.5 text-[12px] leading-relaxed text-warning">
-              Setup required: configure the Supabase URL, anon key and CONTENT_STUDIO_OWNER_EMAIL in the server environment.
+              Setup required: configure the Supabase URL, anon key, service-role key and CONTENT_STUDIO_OWNER_EMAIL in the server environment.
             </p>
           ) : null}
 
