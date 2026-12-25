@@ -70,7 +70,7 @@ function toPost(row: ContentPostRow, versions: PostVersion[] = []): Post {
     notes: row.notes ?? '',
     sourceIds: row.source_ids ?? [],
     designId: typeof metadata.designId === 'string' ? metadata.designId : null,
-    qualityScore: row.quality_score,
+    qualityScore: row.quality_score == null ? null : Number(row.quality_score),
     wordCount: countWords(body),
     charCount: body.length,
     assetStatus,
@@ -86,6 +86,7 @@ async function getVersions(userId: string, postIds: string[]): Promise<Map<strin
     select: 'id,post_id,version_number,title,body,change_note,created_at',
     user_id: `eq.${userId}`,
     order: 'version_number.asc',
+    post_id: `in.(${postIds.join(',')})`,
   })
   const rows = await supabaseAdminRequest<(VersionRow & { post_id: string })[]>(
     `/rest/v1/content_versions?${params.toString()}`,
