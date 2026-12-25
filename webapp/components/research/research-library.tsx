@@ -102,13 +102,17 @@ export function ResearchLibrary({ sources, posts, initialSourceId }: ResearchLib
               <div className="mx-auto grid size-10 place-items-center rounded-full border bg-muted">
                 <FileSearch className="size-4 text-muted-foreground" />
               </div>
-              <p className="mt-3 text-sm font-medium">No sources match this search</p>
+              <p className="mt-3 text-sm font-medium">{sources.length === 0 ? 'No research sources saved yet' : 'No sources match this search'}</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Try a broader query or a different research category.
+                {sources.length === 0
+                  ? 'Research sources will appear here after a collection workflow saves them to your workspace.'
+                  : 'Try a broader query or a different research category.'}
               </p>
-              <Button className="mt-4" variant="outline" size="sm" onClick={clearFilters}>
-                Reset filters
-              </Button>
+              {sources.length > 0 ? (
+                <Button className="mt-4" variant="outline" size="sm" onClick={clearFilters}>
+                  Reset filters
+                </Button>
+              ) : null}
             </div>
           ) : (
             <ul className="divide-y overflow-hidden panel">
@@ -129,7 +133,7 @@ export function ResearchLibrary({ sources, posts, initialSourceId }: ResearchLib
                         <span className="label-mono text-[10px]">{source.category}</span>
                         <StatusBadge status={source.verification} />
                         <span className="ml-auto font-mono text-[10.5px] text-muted-foreground">
-                          discovered {formatShortDate(source.discoveredDate)}
+                          discovered {source.discoveredDate === 'Not recorded' ? 'Not recorded' : formatShortDate(source.discoveredDate)}
                         </span>
                       </div>
                       <p className="mt-1.5 text-[13.5px] leading-snug font-medium">{source.topic}</p>
@@ -143,7 +147,7 @@ export function ResearchLibrary({ sources, posts, initialSourceId }: ResearchLib
                         </span>
                         <span>published {source.publicationDate}</span>
                         <span className="tabular">
-                          relevance {source.relevance}%
+                          relevance {source.relevance == null ? 'not scored' : `${source.relevance.toFixed(1)}/10`}
                         </span>
                         <span className="tabular">
                           {source.relatedPostIds.length} linked post
@@ -184,14 +188,18 @@ export function ResearchLibrary({ sources, posts, initialSourceId }: ResearchLib
 
                 <div>
                   <p className="label-mono text-[10px]">Key points</p>
-                  <ul className="mt-2 space-y-1.5">
-                    {selected.keyPoints.map((point) => (
-                      <li key={point} className="flex items-start gap-2 text-xs leading-relaxed">
-                        <span className="mt-1.5 size-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  {selected.keyPoints.length ? (
+                    <ul className="mt-2 space-y-1.5">
+                      {selected.keyPoints.map((point) => (
+                        <li key={point} className="flex items-start gap-2 text-xs leading-relaxed">
+                          <span className="mt-1.5 size-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-xs text-muted-foreground">No key points have been recorded.</p>
+                  )}
                 </div>
 
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 border-y py-3 font-mono text-[11px]">
@@ -215,7 +223,7 @@ export function ResearchLibrary({ sources, posts, initialSourceId }: ResearchLib
                   </div>
                   <div>
                     <dt className="text-muted-foreground">Relevance</dt>
-                    <dd className="mt-0.5 text-foreground/85">{selected.relevance}%</dd>
+                    <dd className="mt-0.5 text-foreground/85">{selected.relevance == null ? 'Not scored' : `${selected.relevance.toFixed(1)} / 10`}</dd>
                   </div>
                   <div>
                     <dt className="text-muted-foreground">Published</dt>
