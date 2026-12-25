@@ -19,7 +19,15 @@ export async function saveBrandMemoryAction(
       typeof section.title !== 'string' ||
       section.title.length > 160 ||
       typeof section.content !== 'string' ||
-      section.content.length > 30000
+      section.content.length > 30000 ||
+      typeof section.description !== 'string' ||
+      section.description.length > 1000 ||
+      !Array.isArray(section.tokens) ||
+      section.tokens.length > 20 ||
+      section.tokens.some((token) =>
+        !token || typeof token.label !== 'string' || token.label.length > 80 ||
+        typeof token.value !== 'string' || token.value.length > 120
+      )
     ) {
       return { success: false, error: 'A brand memory section contains invalid data.' }
     }
