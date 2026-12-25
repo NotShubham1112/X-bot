@@ -6,24 +6,44 @@ import { PageHeader } from '@/components/shared/page-header'
 import { integrations } from '@/lib/data/integrations'
 import { isKiloConfigured } from '@/lib/kilo/gateway'
 import { isSupabaseConfigured } from '@/lib/env'
+import { getLatestKiloConnectionSuccess } from '@/lib/kilo/usage'
+import { requireCurrentUser } from '@/lib/supabase/auth'
 
 export const metadata: Metadata = {
   title: 'Integrations',
   description: 'Connection status and required configuration for Kilo AI Gateway, Supabase, Slack and Vercel Workflows.',
 }
 
-export default function IntegrationsPage() {
+export default async function IntegrationsPage() {
+  const user = await requireCurrentUser()
   const kiloConfigured = isKiloConfigured()
   const supabaseConfigured = isSupabaseConfigured()
+  let latestKiloSuccess: Awaited<ReturnType<typeof getLatestKiloConnectionSuccess>> = null
+  let kiloHealthReadFailed = false
+
+  if (kiloConfigured) {
+    try {
+      latestKiloSuccess = await getLatestKiloConnectionSuccess(user.id)
+    } catch {
+      kiloHealthReadFailed = true
+    }
+  }
+
   const runtimeIntegrations = integrations.map((integration) => {
     if (integration.id === 'kilo') {
       return {
         ...integration,
-        status: kiloConfigured ? 'partial' as const : 'unconfigured' as const,
+        status: latestKiloSuccess ? 'configured' as const : kiloConfigured ? 'partial' as const : 'unconfigured' as const,
+        lastCheckedAt: latestKiloSuccess?.lastSuccessAt ?? null,
+        lastSuccessAt: latestKiloSuccess?.lastSuccessAt ?? null,
         missingConfig: kiloConfigured ? [] : ['KILO_API_KEY'],
-        notes: kiloConfigured
-          ? 'KILO_API_KEY is present server-side. Run the short connectivity test to verify inference and Supabase usage logging.'
-          : 'Add KILO_API_KEY as a server-side Vercel environment variable. No inference request is sent until the test is run.',
+        notes: !kiloConfigured
+          ? 'Add KILO_API_KEY as a server-side Vercel environment variable. No inference request is sent until the test is run.'
+          : kiloHealthReadFailed
+            ? 'KILO_API_KEY is present, but persisted connection-test history could not be loaded. Run the test again or inspect Supabase connectivity.'
+            : latestKiloSuccess
+              ? `Last successful inference test used ${latestKiloSuccess.model} via ${latestKiloSuccess.provider} in ${latestKiloSuccess.latencyMs ?? 'an unreported'} ms. Usage was saved to Supabase.`
+              : 'KILO_API_KEY is present server-side. Run the short connectivity test to verify inference and Supabase usage logging.',
       }
     }
     if (integration.id === 'supabase') {
